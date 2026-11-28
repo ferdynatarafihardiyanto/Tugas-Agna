@@ -28,5 +28,9 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="CLOUDINARY_URL" value=""/>
+        <env name="CLOUDINARY_CLOUD_NAME" value=""/>
+        <env name="CLOUDINARY_API_KEY" value=""/>
+        <env name="CLOUDINARY_API_SECRET" value=""/>
     </php>
 </phpunit>

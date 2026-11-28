@@ -37,4 +37,11 @@ if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL']) || getenv('VERCEL')) {
     }
 }
 
+// Prevent Symfony Request::prepareBaseUrl() from stripping "/api" when served via /api/index.php
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+if (isset($_SERVER['ORIG_SCRIPT_NAME'])) {
+    $_SERVER['ORIG_SCRIPT_NAME'] = '/index.php';
+}
+
 require __DIR__ . '/../public/index.php';

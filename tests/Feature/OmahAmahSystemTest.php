@@ -692,4 +692,23 @@ class OmahAmahSystemTest extends TestCase
         Http::assertSent(fn ($request) => $request->url() === 'https://api.cloudinary.com/v1_1/demo-cloud/image/destroy'
             && $request['public_id'] === 'omah-amah/rooms/room-pic');
     }
+
+    public function test_vercel_api_entrypoint_preserves_api_prefix_in_request_path(): void
+    {
+        $request = \Illuminate\Http\Request::create(
+            '/api/login',
+            'POST',
+            [],
+            [],
+            [],
+            [
+                'SCRIPT_FILENAME' => '/var/task/user/api/index.php',
+                'SCRIPT_NAME' => '/index.php',
+                'PHP_SELF' => '/index.php',
+                'REQUEST_URI' => '/api/login',
+            ]
+        );
+
+        $this->assertSame('api/login', $request->path());
+    }
 }
