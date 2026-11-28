@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\MediaStorageService;
+use App\Services\PublicCatalogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -12,8 +13,10 @@ use Illuminate\Support\Str;
 
 class OmahAmahController extends Controller
 {
-    public function __construct(private readonly MediaStorageService $media)
-    {
+    public function __construct(
+        private readonly MediaStorageService $media,
+        private readonly PublicCatalogService $catalog
+    ) {
     }
     // =========================================================
     // 1. API KAMAR
@@ -21,18 +24,7 @@ class OmahAmahController extends Controller
 
     public function rooms()
     {
-        $rooms = DB::table('rooms')
-            ->where('is_active', true)
-            ->orderBy('room_code')
-            ->get();
-
-        foreach ($rooms as $room) {
-            $room->facilities = DB::table('facilities')
-                ->join('room_facility', 'facilities.id', '=', 'room_facility.facility_id')
-                ->where('room_facility.room_id', $room->id)
-                ->select('facilities.id', 'facilities.name')
-                ->get();
-        }
+        $rooms = $this->catalog->getRoomsWithFacilities();
 
         return response()->json([
             'success' => true,
@@ -43,10 +35,7 @@ class OmahAmahController extends Controller
 
     public function roomDetail($slug)
     {
-        $room = DB::table('rooms')
-            ->where('slug', $slug)
-            ->where('is_active', true)
-            ->first();
+        $room = $this->catalog->getRoomDetailBySlug((string) $slug);
 
         if (!$room) {
             return response()->json([
@@ -54,12 +43,6 @@ class OmahAmahController extends Controller
                 'message' => 'Kamar tidak ditemukan'
             ], 404);
         }
-
-        $room->facilities = DB::table('facilities')
-            ->join('room_facility', 'facilities.id', '=', 'room_facility.facility_id')
-            ->where('room_facility.room_id', $room->id)
-            ->select('facilities.id', 'facilities.name')
-            ->get();
 
         return response()->json([
             'success' => true,
@@ -129,6 +112,8 @@ class OmahAmahController extends Controller
                 ]);
             }
         }
+
+        $this->catalog->forgetCatalogCache($slug);
 
         return response()->json([
             'success' => true,
@@ -225,6 +210,8 @@ class OmahAmahController extends Controller
             }
         }
 
+        $this->catalog->forgetCatalogCache($room->slug ?? null);
+
         return response()->json([
             'success' => true,
             'message' => 'Data kamar berhasil diperbarui.'
@@ -247,6 +234,8 @@ class OmahAmahController extends Controller
         DB::table('room_facility')->where('room_id', $id)->delete();
         DB::table('rooms')->where('id', $id)->delete();
 
+        $this->catalog->forgetCatalogCache($room->slug ?? null);
+
         return response()->json([
             'success' => true,
             'message' => 'Kamar telah dihapus.'
@@ -259,10 +248,7 @@ class OmahAmahController extends Controller
 
     public function facilities()
     {
-        $data = DB::table('facilities')
-            ->where('is_active', true)
-            ->orderBy('category')
-            ->get();
+        $data = $this->catalog->getActiveFacilities();
 
         return response()->json([
             'success' => true,
@@ -286,6 +272,8 @@ class OmahAmahController extends Controller
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        $this->catalog->forgetCatalogCache();
 
         return response()->json([
             'success' => true,
@@ -320,6 +308,8 @@ class OmahAmahController extends Controller
                 'updated_at' => now(),
             ]);
 
+        $this->catalog->forgetCatalogCache();
+
         return response()->json([
             'success' => true,
             'message' => 'Data fasilitas berhasil diperbarui.'
@@ -340,6 +330,8 @@ class OmahAmahController extends Controller
         DB::table('room_facility')->where('facility_id', $id)->delete();
         DB::table('facilities')->where('id', $id)->delete();
 
+        $this->catalog->forgetCatalogCache();
+
         return response()->json([
             'success' => true,
             'message' => 'Fasilitas berhasil dihapus.'
@@ -352,7 +344,7 @@ class OmahAmahController extends Controller
 
     public function profile()
     {
-        $data = DB::table('kost_profiles')->first();
+        $data = $this->catalog->getKostProfile();
 
         return response()->json([
             'success' => true,
@@ -395,6 +387,8 @@ class OmahAmahController extends Controller
             DB::table('kost_profiles')->insert($payload);
         }
 
+        $this->catalog->forgetCatalogCache();
+
         return response()->json([
             'success' => true,
             'message' => 'Informasi kost berhasil diperbarui.'
@@ -403,10 +397,7 @@ class OmahAmahController extends Controller
 
     public function faqs()
     {
-        $data = DB::table('faqs')
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->get();
+        $data = $this->catalog->getActiveFaqs();
 
         return response()->json([
             'success' => true,
@@ -503,9 +494,7 @@ class OmahAmahController extends Controller
 
     public function getLaundry()
     {
-        $data = DB::table('laundry_services')
-            ->where('id', 1)
-            ->first();
+        $data = $this->catalog->getPrimaryLaundry();
 
         return response()->json([
             'success' => true,
@@ -547,6 +536,8 @@ class OmahAmahController extends Controller
             $payload['created_at'] = now();
             DB::table('laundry_services')->insert($payload);
         }
+
+        $this->catalog->forgetCatalogCache();
 
         return response()->json([
             'success' => true,

@@ -7,6 +7,11 @@
 
     <title>Dashboard | Omah Amah</title>
 
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -631,10 +636,11 @@
     <script src="{{ asset('js/user/dashboard.js') }}" defer></script>
 
 
-    <!-- JAVASCRIPT DATA API -->
+    <!-- JAVASCRIPT DATA API / PRELOAD -->
     <script>
 
         document.addEventListener('DOMContentLoaded', function() {
+            const preloadedCatalog = @json($initialCatalog ?? null);
 
             // =========================================================
             // HELPER FUNCTIONS
@@ -660,163 +666,152 @@
             // 1. DATA PROFIL KOST (dari tabel kost_profiles)
             // =========================================================
 
-            fetch('/api/profile', {
-                headers: { 'Accept': 'application/json' }
-            })
-                .then(res => res.json())
-                .then(res => {
+            function renderProfile(res) {
+                if (res && res.success && res.data) {
+                    const data = res.data;
+                    setText('infoLokasi', data.name || 'Omah Amah');
+                    setText('infoLokasiStatus', data.address || 'Alamat lengkap belum tersedia');
+                } else {
+                    setText('infoLokasi', 'Omah Amah');
+                    setText('infoLokasiStatus', 'Alamat belum tersedia');
+                }
+            }
 
-                    if (res.success && res.data) {
+            // =========================================================
+            // 2. DATA KAMAR (dari tabel rooms)
+            // =========================================================
 
-                        const data = res.data;
+            function renderRooms(res) {
+                if (!res || !res.success || !Array.isArray(res.data) || res.data.length === 0) {
+                    setText('infoHarga', 'Hubungi Pengelola');
+                    setText('infoHargaStatus', 'Harga menunggu konfirmasi');
+                    setText('infoKetersediaan', '0 Kamar');
+                    setText('infoKetersediaanStatus', 'Belum ada data');
+                    return;
+                }
 
-                        // Lokasi: nama kost + alamat lengkap
-                        setText('infoLokasi', data.name || 'Omah Amah');
-                        setText('infoLokasiStatus', data.address || 'Alamat lengkap belum tersedia');
+                const rooms = res.data;
 
-                    } else {
-                        setText('infoLokasi', 'Omah Amah');
-                        setText('infoLokasiStatus', 'Alamat belum tersedia');
+                // ---- HARGA TERMURAH (dari semua kamar berharga > 0 & aktif) ----
+                const prices = rooms
+                    .filter(r => r.is_active !== false && Number(r.monthly_price) > 0)
+                    .map(r => Number(r.monthly_price));
+
+                if (prices.length > 0) {
+                    const minPrice = Math.min(...prices);
+                    setText('infoHarga', formatRupiah(minPrice));
+                    setText('infoHargaStatus', 'Harga sewa mulai dari');
+                } else {
+                    setText('infoHarga', 'Hubungi Pengelola');
+                    setText('infoHargaStatus', 'Harga menunggu konfirmasi');
+                }
+
+                // ---- KETERSEDIAAN KAMAR (status 'tersedia') ----
+                const availableCount = rooms.filter(
+                    r => r.availability === 'tersedia' && r.is_active !== false
+                ).length;
+
+                setText('infoKetersediaan', `${availableCount} Kamar`);
+                setText('infoKetersediaanStatus', availableCount > 0 ? 'Siap dihuni' : 'Belum ada kamar tersedia');
+
+                // ---- CARI KAMAR BERDASARKAN SLUG (sesuai DB) ----
+                const roomStandard = rooms.find(r => r.slug === 'standard');
+                const roomNyaman   = rooms.find(r => r.slug === 'nyaman');
+                const roomPrivat   = rooms.find(r => r.slug === 'privat');
+
+                // ---- KAMAR A (STANDARD) ----
+                if (roomStandard) {
+                    const hargaA = formatRupiah(roomStandard.monthly_price);
+                    setText('hargaKamarA', hargaA || 'Hubungi Pengelola');
+                    setText('namaKamarA', roomStandard.name || 'Kamar Standard');
+                    if (roomStandard.description) {
+                        setText('descKamarA', roomStandard.description);
                     }
+                    if (roomStandard.image_url) {
+                        setImage('imgKamarA', roomStandard.image_url);
+                    }
+                } else {
+                    setText('hargaKamarA', 'Hubungi Pengelola');
+                }
 
-                })
+                // ---- KAMAR B (NYAMAN) ----
+                if (roomNyaman) {
+                    const hargaB = formatRupiah(roomNyaman.monthly_price);
+                    setText('hargaKamarB', hargaB || 'Hubungi Pengelola');
+                    setText('namaKamarB', roomNyaman.name || 'Kamar Nyaman');
+                    if (roomNyaman.description) {
+                        setText('descKamarB', roomNyaman.description);
+                    }
+                    if (roomNyaman.image_url) {
+                        setImage('imgKamarB', roomNyaman.image_url);
+                    }
+                } else {
+                    setText('hargaKamarB', 'Hubungi Pengelola');
+                }
+
+                // ---- KAMAR C (PRIVAT) ----
+                if (roomPrivat) {
+                    const hargaC = formatRupiah(roomPrivat.monthly_price);
+                    setText('hargaKamarC', hargaC || 'Hubungi Pengelola');
+                    setText('namaKamarC', roomPrivat.name || 'Kamar Privat');
+                    if (roomPrivat.description) {
+                        setText('descKamarC', roomPrivat.description);
+                    }
+                    if (roomPrivat.image_url) {
+                        setImage('imgKamarC', roomPrivat.image_url);
+                    }
+                } else {
+                    setText('hargaKamarC', 'Hubungi Pengelola');
+                }
+            }
+
+            // =========================================================
+            // 3. DATA FASILITAS (dari tabel facilities)
+            // =========================================================
+
+            function renderFacilities(res) {
+                if (res && res.success && Array.isArray(res.data)) {
+                    const activeFacilities = res.data.filter(f => f.is_active !== false);
+                    const total = activeFacilities.length;
+
+                    setText('infoFasilitas', `${total} Fasilitas`);
+                    setText('infoFasilitasStatus',
+                        total > 0 ? 'Tersedia untuk penghuni' : 'Belum ada fasilitas'
+                    );
+                } else {
+                    setText('infoFasilitas', '0 Fasilitas');
+                    setText('infoFasilitasStatus', 'Data fasilitas tidak tersedia');
+                }
+            }
+
+            if (preloadedCatalog && preloadedCatalog.profile && preloadedCatalog.rooms && preloadedCatalog.facilities) {
+                renderProfile(preloadedCatalog.profile);
+                renderRooms(preloadedCatalog.rooms);
+                renderFacilities(preloadedCatalog.facilities);
+                return;
+            }
+
+            fetch('/api/profile', { headers: { 'Accept': 'application/json' } })
+                .then(res => res.json())
+                .then(renderProfile)
                 .catch(err => {
                     console.error('Gagal memuat profil kost:', err);
                     setText('infoLokasi', 'Omah Amah');
                     setText('infoLokasiStatus', 'Gagal memuat data');
                 });
 
-
-            // =========================================================
-            // 2. DATA KAMAR (dari tabel rooms)
-            // =========================================================
-
-            fetch('/api/rooms', {
-                headers: { 'Accept': 'application/json' }
-            })
+            fetch('/api/rooms', { headers: { 'Accept': 'application/json' } })
                 .then(res => res.json())
-                .then(res => {
-
-                    if (!res.success || !Array.isArray(res.data) || res.data.length === 0) {
-
-                        setText('infoHarga', 'Hubungi Pengelola');
-                        setText('infoHargaStatus', 'Harga menunggu konfirmasi');
-                        setText('infoKetersediaan', '0 Kamar');
-                        setText('infoKetersediaanStatus', 'Belum ada data');
-                        return;
-
-                    }
-
-                    const rooms = res.data;
-
-                    // ---- HARGA TERMURAH (dari semua kamar berharga > 0 & aktif) ----
-                    const prices = rooms
-                        .filter(r => r.is_active !== false && Number(r.monthly_price) > 0)
-                        .map(r => Number(r.monthly_price));
-
-                    if (prices.length > 0) {
-                        const minPrice = Math.min(...prices);
-                        setText('infoHarga', formatRupiah(minPrice));
-                        setText('infoHargaStatus', 'Harga sewa mulai dari');
-                    } else {
-                        setText('infoHarga', 'Hubungi Pengelola');
-                        setText('infoHargaStatus', 'Harga menunggu konfirmasi');
-                    }
-
-                    // ---- KETERSEDIAAN KAMAR (status 'tersedia') ----
-                    const availableCount = rooms.filter(
-                        r => r.availability === 'tersedia' && r.is_active !== false
-                    ).length;
-
-                    setText('infoKetersediaan', `${availableCount} Kamar`);
-                    setText('infoKetersediaanStatus', availableCount > 0 ? 'Siap dihuni' : 'Belum ada kamar tersedia');
-
-                    // ---- CARI KAMAR BERDASARKAN SLUG (sesuai DB) ----
-                    // DB: slug 'standard', 'nyaman', 'privat'
-                    const roomStandard = rooms.find(r => r.slug === 'standard');
-                    const roomNyaman   = rooms.find(r => r.slug === 'nyaman');
-                    const roomPrivat   = rooms.find(r => r.slug === 'privat');
-
-                    // ---- KAMAR A (STANDARD) ----
-                    if (roomStandard) {
-                        const hargaA = formatRupiah(roomStandard.monthly_price);
-                        setText('hargaKamarA', hargaA || 'Hubungi Pengelola');
-                        setText('namaKamarA', roomStandard.name || 'Kamar Standard');
-                        if (roomStandard.description) {
-                            setText('descKamarA', roomStandard.description);
-                        }
-                        if (roomStandard.image_url) {
-                            setImage('imgKamarA', roomStandard.image_url);
-                        }
-                    } else {
-                        setText('hargaKamarA', 'Hubungi Pengelola');
-                    }
-
-                    // ---- KAMAR B (NYAMAN) ----
-                    if (roomNyaman) {
-                        const hargaB = formatRupiah(roomNyaman.monthly_price);
-                        setText('hargaKamarB', hargaB || 'Hubungi Pengelola');
-                        setText('namaKamarB', roomNyaman.name || 'Kamar Nyaman');
-                        if (roomNyaman.description) {
-                            setText('descKamarB', roomNyaman.description);
-                        }
-                        if (roomNyaman.image_url) {
-                            setImage('imgKamarB', roomNyaman.image_url);
-                        }
-                    } else {
-                        setText('hargaKamarB', 'Hubungi Pengelola');
-                    }
-
-                    // ---- KAMAR C (PRIVAT) ----
-                    if (roomPrivat) {
-                        const hargaC = formatRupiah(roomPrivat.monthly_price);
-                        setText('hargaKamarC', hargaC || 'Hubungi Pengelola');
-                        setText('namaKamarC', roomPrivat.name || 'Kamar Privat');
-                        if (roomPrivat.description) {
-                            setText('descKamarC', roomPrivat.description);
-                        }
-                        if (roomPrivat.image_url) {
-                            setImage('imgKamarC', roomPrivat.image_url);
-                        }
-                    } else {
-                        setText('hargaKamarC', 'Hubungi Pengelola');
-                    }
-
-                })
+                .then(renderRooms)
                 .catch(err => {
                     console.error('Gagal memuat data kamar:', err);
                     setText('infoHarga', 'Gagal memuat');
                     setText('infoKetersediaan', 'Gagal memuat');
                 });
 
-
-            // =========================================================
-            // 3. DATA FASILITAS (dari tabel facilities)
-            // =========================================================
-
-            fetch('/api/facilities', {
-                headers: { 'Accept': 'application/json' }
-            })
+            fetch('/api/facilities', { headers: { 'Accept': 'application/json' } })
                 .then(res => res.json())
-                .then(res => {
-
-                    if (res.success && Array.isArray(res.data)) {
-
-                        // Hitung hanya fasilitas aktif
-                        const activeFacilities = res.data.filter(f => f.is_active !== false);
-                        const total = activeFacilities.length;
-
-                        setText('infoFasilitas', `${total} Fasilitas`);
-                        setText('infoFasilitasStatus',
-                            total > 0 ? 'Tersedia untuk penghuni' : 'Belum ada fasilitas'
-                        );
-
-                    } else {
-                        setText('infoFasilitas', '0 Fasilitas');
-                        setText('infoFasilitasStatus', 'Data fasilitas tidak tersedia');
-                    }
-
-                })
+                .then(renderFacilities)
                 .catch(err => {
                     console.error('Gagal memuat fasilitas:', err);
                     setText('infoFasilitas', 'Gagal memuat');

@@ -8,6 +8,11 @@
 
     <title>Omah Amah | Hunian Nyaman untuk Anda</title>
 
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -713,6 +718,8 @@
                         src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85"
                         class="hero-image"
                         alt="Interior hunian nyaman"
+                        decoding="async"
+                        fetchpriority="high"
                     >
 
                     <div class="hero-floating">
@@ -767,6 +774,8 @@
                     src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85"
                     class="about-image"
                     alt="Interior ruangan"
+                    loading="lazy"
+                    decoding="async"
                 >
             </div>
 
@@ -899,6 +908,8 @@
                         src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85"
                         class="room-image"
                         alt="Kamar Melati"
+                        loading="lazy"
+                        decoding="async"
                     >
 
                     <div class="room-body">
@@ -924,6 +935,8 @@
                         src="https://images.unsplash.com/photo-1615874694520-474822394e73?auto=format&fit=crop&w=900&q=85"
                         class="room-image"
                         alt="Kamar Anggrek"
+                        loading="lazy"
+                        decoding="async"
                     >
 
                     <div class="room-body">
@@ -949,6 +962,8 @@
                         src="https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=900&q=85"
                         class="room-image"
                         alt="Kamar Mawar"
+                        loading="lazy"
+                        decoding="async"
                     >
 
                     <div class="room-body">
@@ -1016,6 +1031,8 @@
                         src="https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?auto=format&fit=crop&w=1000&q=85"
                         class="laundry-image"
                         alt="Layanan laundry"
+                        loading="lazy"
+                        decoding="async"
                     >
                 </div>
             </div>

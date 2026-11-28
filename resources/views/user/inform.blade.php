@@ -8,6 +8,11 @@
 
     <title>Informasi Kost | Omah Amah</title>
 
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -388,159 +393,171 @@
 
     <script src="{{ asset('js/user/dashboard.js') }}" defer></script>
 
-    <!-- SCRIPT UNTUK MENARIK DATA DARI API -->
+    <!-- SCRIPT UNTUK MENARIK DATA DARI API / PRELOAD -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            
-            // 1. Ambil Profil Kost (Nama, Deskripsi, Alamat, dan Peta)
-            fetch('/api/profile')
-                .then(res => res.json())
-                .then(res => {
-                    if(res.success && res.data) {
-                        const data = res.data;
-                        document.getElementById('infoKostName').textContent = data.name || 'Omah Amah';
-                        document.getElementById('infoKostDescription').textContent = data.description || 'Deskripsi belum tersedia.';
-                        document.getElementById('infoKostAddress').textContent = data.address || 'Alamat belum diset.';
-                        document.getElementById('locationAddress').textContent = data.address || 'Alamat belum diset.';
-                        document.getElementById('cardLokasi').textContent = data.name || 'Alamat belum diset';
-                        document.getElementById('cardLokasiStatus').textContent = data.address || 'Lokasi menunggu konfirmasi';
+            const preloadedCatalog = @json($initialCatalog ?? null);
 
-                        // MEMBUAT TAUTAN PETA BERDASARKAN ALAMAT (Valid)
-                        const addressQuery = encodeURIComponent(data.address || 'Omah Amah');
-                        
-                        // Selalu gunakan alamat untuk membuat tautan (abaikan maps_link jika error)
-                        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${addressQuery}`;
-                        
-                        document.getElementById('mapsDirectionLink').href = mapsUrl;
-                        document.getElementById('mapsIframe').src = `https://maps.google.com/maps?q=${addressQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
-                    }
-                });
+            function loadMapsLazily(embedUrl) {
+                const iframe = document.getElementById('mapsIframe');
+                if (!iframe || !embedUrl) return;
 
-            // 2. Ambil Data Kamar (Harga & Ketersediaan)
-            fetch('/api/rooms')
-                .then(res => res.json())
-                .then(res => {
-                    if(res.success && res.data.length > 0) {
-                        const rooms = res.data;
-                        
-                        const prices = rooms.filter(r => r.monthly_price > 0).map(r => r.monthly_price);
-                        if(prices.length > 0) {
-                            const minPrice = Math.min(...prices);
-                            document.getElementById('cardHarga').textContent = `Rp ${parseInt(minPrice).toLocaleString('id-ID')}`;
-                            document.getElementById('cardHargaStatus').textContent = 'Harga sewa mulai dari';
-                        } else {
-                            document.getElementById('cardHarga').textContent = 'Hubungi Pengelola';
-                            document.getElementById('cardHargaStatus').textContent = 'Harga menunggu konfirmasi';
+                if ('IntersectionObserver' in window) {
+                    const observer = new IntersectionObserver(function(entries) {
+                        if (entries.some(e => e.isIntersecting)) {
+                            iframe.src = embedUrl;
+                            observer.disconnect();
                         }
+                    }, { rootMargin: '250px' });
+                    observer.observe(iframe);
+                } else {
+                    iframe.src = embedUrl;
+                }
+            }
 
-                        const availableCount = rooms.filter(r => r.availability === 'tersedia').length;
-                        document.getElementById('cardKetersediaan').textContent = `${availableCount} Kamar`;
-                        document.getElementById('cardKetersediaanStatus').textContent = 'Siap dihuni';
+            // 1. Profil Kost (Informasi Utama, Peta, dan Kontak Pengelola)
+            function renderProfile(res) {
+                if (res && res.success && res.data) {
+                    const data = res.data;
+                    document.getElementById('infoKostName').textContent = data.name || 'Omah Amah';
+                    document.getElementById('infoKostDescription').textContent = data.description || 'Deskripsi belum tersedia.';
+                    document.getElementById('infoKostAddress').textContent = data.address || 'Alamat belum diset.';
+                    document.getElementById('locationAddress').textContent = data.address || 'Alamat belum diset.';
+                    document.getElementById('cardLokasi').textContent = data.name || 'Alamat belum diset';
+                    document.getElementById('cardLokasiStatus').textContent = data.address || 'Lokasi menunggu konfirmasi';
+
+                    const addressQuery = encodeURIComponent(data.address || 'Omah Amah');
+                    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${addressQuery}`;
+
+                    document.getElementById('mapsDirectionLink').href = mapsUrl;
+                    loadMapsLazily(`https://maps.google.com/maps?q=${addressQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`);
+
+                    document.getElementById('managerContactName').textContent = data.contact_name || 'Ibu Kost';
+                    document.getElementById('managerContactPhone').innerHTML = `<i class="bi bi-telephone-fill"></i> ${data.contact_phone || '-'}`;
+                    document.getElementById('managerContactPhone').href = `tel:${data.contact_phone || ''}`;
+                    document.getElementById('managerWA').href = `https://wa.me/${(data.contact_phone || '').replace(/[^0-9]/g, '')}`;
+                }
+            }
+
+            // 2. Data Kamar (Harga & Ketersediaan)
+            function renderRooms(res) {
+                if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+                    const rooms = res.data;
+                    const prices = rooms.filter(r => r.monthly_price > 0).map(r => r.monthly_price);
+                    if (prices.length > 0) {
+                        const minPrice = Math.min(...prices);
+                        document.getElementById('cardHarga').textContent = `Rp ${parseInt(minPrice).toLocaleString('id-ID')}`;
+                        document.getElementById('cardHargaStatus').textContent = 'Harga sewa mulai dari';
+                    } else {
+                        document.getElementById('cardHarga').textContent = 'Hubungi Pengelola';
+                        document.getElementById('cardHargaStatus').textContent = 'Harga menunggu konfirmasi';
                     }
-                });
 
-            // 3. Ambil Fasilitas (Untuk Kartu Atas & Ruang Bersama)
-            fetch('/api/facilities')
-                .then(res => res.json())
-                .then(res => {
-                    if(res.success) {
-                        document.getElementById('cardFasilitas').textContent = `${res.data.length} Fasilitas`;
-                        document.getElementById('cardFasilitasStatus').textContent = 'Tersedia untuk penghuni';
+                    const availableCount = rooms.filter(r => r.availability === 'tersedia').length;
+                    document.getElementById('cardKetersediaan').textContent = `${availableCount} Kamar`;
+                    document.getElementById('cardKetersediaanStatus').textContent = 'Siap dihuni';
+                }
+            }
 
-                        const container = document.getElementById('publicFacilitiesContainer');
-                        container.innerHTML = '';
-                        const publicFac = res.data.filter(f => f.category === 'bersama' || f.category === 'layanan');
-                        
-                        publicFac.forEach(fac => {
-                            let iconClass = 'bi-stars';
-                            let iconColor = 'icon-common';
-                            if(fac.name.toLowerCase().includes('wifi')) { iconClass = 'bi-wifi'; iconColor = 'icon-wifi'; }
-                            else if(fac.name.toLowerCase().includes('parkir')) { iconClass = 'bi-p-square-fill'; iconColor = 'icon-parking'; }
-                            else if(fac.name.toLowerCase().includes('keamanan')) { iconClass = 'bi-shield-check'; iconColor = 'icon-security'; }
-                            else if(fac.name.toLowerCase().includes('laundry')) { iconClass = 'bi-basket2-fill'; iconColor = 'icon-laundry'; }
+            // 3. Fasilitas (Kartu Atas & Ruang Bersama)
+            function renderFacilities(res) {
+                if (res && res.success && Array.isArray(res.data)) {
+                    document.getElementById('cardFasilitas').textContent = `${res.data.length} Fasilitas`;
+                    document.getElementById('cardFasilitasStatus').textContent = 'Tersedia untuk penghuni';
 
-                            container.innerHTML += `
-                                <div class="public-facility-card">
-                                    <div class="public-facility-icon ${iconColor}">
-                                        <i class="bi ${iconClass}"></i>
-                                    </div>
-                                    <h3>${fac.name}</h3>
-                                    <p>${fac.description || 'Fasilitas pendukung untuk penghuni.'}</p>
+                    const container = document.getElementById('publicFacilitiesContainer');
+                    container.innerHTML = '';
+                    const publicFac = res.data.filter(f => f.category === 'bersama' || f.category === 'layanan');
+
+                    publicFac.forEach(fac => {
+                        let iconClass = 'bi-stars';
+                        let iconColor = 'icon-common';
+                        if (fac.name.toLowerCase().includes('wifi')) { iconClass = 'bi-wifi'; iconColor = 'icon-wifi'; }
+                        else if (fac.name.toLowerCase().includes('parkir')) { iconClass = 'bi-p-square-fill'; iconColor = 'icon-parking'; }
+                        else if (fac.name.toLowerCase().includes('keamanan')) { iconClass = 'bi-shield-check'; iconColor = 'icon-security'; }
+                        else if (fac.name.toLowerCase().includes('laundry')) { iconClass = 'bi-basket2-fill'; iconColor = 'icon-laundry'; }
+
+                        container.innerHTML += `
+                            <div class="public-facility-card">
+                                <div class="public-facility-icon ${iconColor}">
+                                    <i class="bi ${iconClass}"></i>
                                 </div>
-                            `;
-                        });
-                    }
-                });
+                                <h3>${fac.name}</h3>
+                                <p>${fac.description || 'Fasilitas pendukung untuk penghuni.'}</p>
+                            </div>
+                        `;
+                    });
+                }
+            }
 
-            // 4. Ambil Peraturan Kost & FAQ (Menggunakan API FAQ)
-            fetch('/api/faqs')
-                .then(res => res.json())
-                .then(res => {
-                    if(res.success) {
-                        const rulesList = document.getElementById('houseRulesList');
-                        rulesList.innerHTML = '';
-                        res.data.slice(0, 5).forEach((faq, index) => {
-                            rulesList.innerHTML += `
-                                <div class="rule-item">
-                                    <div class="rule-number">0${index + 1}</div>
-                                    <div class="rule-content">
-                                        <h4>${faq.question}</h4>
-                                        <p>${faq.answer}</p>
-                                    </div>
+            // 4. Peraturan Kost & FAQ
+            function renderFaqs(res) {
+                if (res && res.success && Array.isArray(res.data)) {
+                    const rulesList = document.getElementById('houseRulesList');
+                    rulesList.innerHTML = '';
+                    res.data.slice(0, 5).forEach((faq, index) => {
+                        rulesList.innerHTML += `
+                            <div class="rule-item">
+                                <div class="rule-number">0${index + 1}</div>
+                                <div class="rule-content">
+                                    <h4>${faq.question}</h4>
+                                    <p>${faq.answer}</p>
                                 </div>
-                            `;
-                        });
+                            </div>
+                        `;
+                    });
 
-                        const faqList = document.getElementById('faqList');
-                        faqList.innerHTML = '';
-                        res.data.forEach((faq) => {
-                            faqList.innerHTML += `
-                                <div class="faq-item">
-                                    <button type="button" class="faq-question" aria-expanded="false">
-                                        <span>${faq.question}</span>
-                                        <span class="faq-toggle"><i class="bi bi-plus-lg"></i></span>
-                                    </button>
-                                    <div class="faq-answer">
-                                        <p>${faq.answer}</p>
-                                    </div>
+                    const faqList = document.getElementById('faqList');
+                    faqList.innerHTML = '';
+                    res.data.forEach((faq) => {
+                        faqList.innerHTML += `
+                            <div class="faq-item">
+                                <button type="button" class="faq-question" aria-expanded="false">
+                                    <span>${faq.question}</span>
+                                    <span class="faq-toggle"><i class="bi bi-plus-lg"></i></span>
+                                </button>
+                                <div class="faq-answer">
+                                    <p>${faq.answer}</p>
                                 </div>
-                            `;
-                        });
+                            </div>
+                        `;
+                    });
 
-                        faqList.onclick = function (event) {
-                            const btn = event.target.closest('.faq-question');
-                            if (!btn) return;
-                            const item = btn.closest('.faq-item');
-                            if (!item) return;
-                            const isOpen = item.classList.toggle('active');
-                            btn.setAttribute('aria-expanded', String(isOpen));
-                        };
-                    }
-                });
+                    faqList.onclick = function (event) {
+                        const btn = event.target.closest('.faq-question');
+                        if (!btn) return;
+                        const item = btn.closest('.faq-item');
+                        if (!item) return;
+                        const isOpen = item.classList.toggle('active');
+                        btn.setAttribute('aria-expanded', String(isOpen));
+                    };
+                }
+            }
 
-            // 5. Ambil Kontak Pengelola & Laundry
-            fetch('/api/profile')
-                .then(res => res.json())
-                .then(res => {
-                    if(res.success && res.data) {
-                        document.getElementById('managerContactName').textContent = res.data.contact_name || 'Ibu Kost';
-                        document.getElementById('managerContactPhone').innerHTML = `<i class="bi bi-telephone-fill"></i> ${res.data.contact_phone || '-'}`;
-                        document.getElementById('managerContactPhone').href = `tel:${res.data.contact_phone || ''}`;
-                        document.getElementById('managerWA').href = `https://wa.me/${(res.data.contact_phone || '').replace(/[^0-9]/g, '')}`;
-                    }
-                });
+            // 5. Kontak Laundry
+            function renderLaundry(res) {
+                if (res && res.success && res.data) {
+                    document.getElementById('laundryContactName').textContent = res.data.contact_name || 'Ibu Laundry';
+                    document.getElementById('laundryContactPhone').innerHTML = `<i class="bi bi-telephone-fill"></i> ${res.data.contact_wa || '-'}`;
+                    document.getElementById('laundryContactPhone').href = `tel:${res.data.contact_wa || ''}`;
+                    document.getElementById('laundryWA').href = `https://wa.me/${(res.data.contact_wa || '').replace(/[^0-9]/g, '')}`;
+                }
+            }
 
-            fetch('/api/laundry')
-                .then(res => res.json())
-                .then(res => {
-                    if(res.success && res.data) {
-                        document.getElementById('laundryContactName').textContent = res.data.contact_name || 'Ibu Laundry';
-                        document.getElementById('laundryContactPhone').innerHTML = `<i class="bi bi-telephone-fill"></i> ${res.data.contact_wa || '-'}`;
-                        document.getElementById('laundryContactPhone').href = `tel:${res.data.contact_wa || ''}`;
-                        document.getElementById('laundryWA').href = `https://wa.me/${(res.data.contact_wa || '').replace(/[^0-9]/g, '')}`;
-                    }
-                });
+            if (preloadedCatalog && preloadedCatalog.profile && preloadedCatalog.rooms && preloadedCatalog.facilities) {
+                renderProfile(preloadedCatalog.profile);
+                renderRooms(preloadedCatalog.rooms);
+                renderFacilities(preloadedCatalog.facilities);
+                renderFaqs(preloadedCatalog.faqs);
+                renderLaundry(preloadedCatalog.laundry);
+                return;
+            }
 
+            fetch('/api/profile').then(res => res.json()).then(renderProfile);
+            fetch('/api/rooms').then(res => res.json()).then(renderRooms);
+            fetch('/api/facilities').then(res => res.json()).then(renderFacilities);
+            fetch('/api/faqs').then(res => res.json()).then(renderFaqs);
+            fetch('/api/laundry').then(res => res.json()).then(renderLaundry);
         });
     </script>
 

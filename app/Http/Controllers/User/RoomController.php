@@ -3,36 +3,23 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\Room;
-use App\Models\Facility;
+use App\Services\PublicCatalogService;
 
 class RoomController extends Controller
 {
+    public function __construct(private readonly PublicCatalogService $catalog)
+    {
+    }
+
     public function index()
     {
-        // Ambil kamar aktif, urutkan harga
-        $rooms = Room::with(['facilities' => function ($q) {
-                $q->where('is_active', true);
-            }])
-            ->where('is_active', true)
-            ->orderBy('monthly_price', 'asc')
-            ->get();
-
-        // Ambil semua fasilitas aktif, group nanti di view
-        $facilities = Facility::where('is_active', true)
-            ->orderBy('category')
-            ->orderBy('name')
-            ->get();
-
-        return view('user.rooms', compact('rooms', 'facilities'));
+        return view('user.rooms', $this->catalog->getUserRoomsPageData());
     }
 
     public function show($slug)
     {
-        $room = Room::with('facilities')
-            ->where('slug', $slug)
-            ->where('is_active', true)
-            ->firstOrFail();
+        $room = $this->catalog->getUserRoomBySlug((string) $slug);
+        abort_unless($room !== null, 404);
 
         return view('user.room-detail', compact('room'));
     }

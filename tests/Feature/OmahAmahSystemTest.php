@@ -256,8 +256,8 @@ class OmahAmahSystemTest extends TestCase
             ->assertDontSee('href="' . url('/chatbot') . '"', false);
 
         $dashboardCss = file_get_contents(public_path('css/user/dashboard.css'));
-        $this->assertStringContainsString('--sidebar-active: #426b50;', $dashboardCss);
-        $this->assertStringNotContainsString('#4A80A8', $dashboardCss);
+        $this->assertStringContainsString('--sidebar-active: #4A80A8;', $dashboardCss);
+        $this->assertStringContainsString('.btn-back-home', $dashboardCss);
 
         // Setelah login sebagai penghuni, halaman profil dan status login tersedia
         $penghuni = $this->createPenghuni();

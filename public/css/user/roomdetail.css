@@ -27,7 +27,7 @@
 .room-detail-eyebrow {
     display: inline-block;
     margin-bottom: 10px;
-    color: #426b50;
+    color: #3974ad;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 1.5px;
@@ -186,7 +186,7 @@
     align-items: center;
     gap: 7px;
     margin-bottom: 12px;
-    color: #426b50;
+    color: #3974ad;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 1.3px;
@@ -238,7 +238,7 @@
     padding: 13px 16px;
     border: 0;
     border-radius: 11px;
-    background: #426b50;
+    background: #3974ad;
     color: #ffffff;
     font-size: 12px;
     font-weight: 700;
@@ -249,7 +249,7 @@
 
 .room-ask-ai-button:hover {
     transform: translateY(-2px);
-    background: #2f503a;
+    background: #2e6295;
     color: #ffffff;
 }
 
@@ -271,7 +271,7 @@
 .room-rental-note i {
     flex-shrink: 0;
     margin-top: 2px;
-    color: #426b50;
+    color: #3974ad;
     font-size: 13px;
 }
 
@@ -373,8 +373,8 @@
 }
 
 .room-important-icon.blue {
-    background: #edf4ee;
-    color: #426b50;
+    background: #eaf2fb;
+    color: #3974ad;
 }
 
 .room-important-icon.purple {
@@ -431,8 +431,8 @@
     justify-content: center;
     margin-bottom: 19px;
     border-radius: 15px;
-    background: #edf4ee;
-    color: #426b50;
+    background: #eaf2fb;
+    color: #3974ad;
     font-size: 23px;
 }
 
@@ -470,7 +470,7 @@
 
 .room-manager-contact-info i {
     margin-top: 2px;
-    color: #426b50;
+    color: #3974ad;
     font-size: 15px;
 }
 

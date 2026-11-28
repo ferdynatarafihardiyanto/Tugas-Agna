@@ -2,10 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\RoomController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Services\PublicCatalogService;
 
 /*
 |--------------------------------------------------------------------------
@@ -13,28 +13,8 @@ use App\Http\Controllers\Auth\AuthController;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-    $kostProfile = null;
-    $totalRooms = 21;
-    $totalRoomTypes = 3;
-    $laundry = null;
-
-    try {
-        $kostProfile = DB::table('kost_profiles')->first();
-        $activeRoomsCount = DB::table('rooms')->where('is_active', true)->count();
-        if ($activeRoomsCount > 0) {
-            $totalRooms = $activeRoomsCount;
-        }
-        $typeCount = DB::table('rooms')->where('is_active', true)->distinct('room_type')->count('room_type');
-        if ($typeCount > 0) {
-            $totalRoomTypes = $typeCount;
-        }
-        $laundry = DB::table('laundry_services')->where('id', 1)->first();
-    } catch (\Throwable $e) {
-        // Fallback ke konten default landing page jika tabel belum dimigrasi
-    }
-
-    return view('landing', compact('kostProfile', 'totalRooms', 'totalRoomTypes', 'laundry'));
+Route::get('/', function (PublicCatalogService $catalog) {
+    return view('landing', $catalog->getLandingSummary());
 })->name('home');
 
 
@@ -126,13 +106,19 @@ Route::middleware(['auth', 'admin'])->group(function () {
 Route::prefix('user')
     ->name('user.')
     ->group(function () {
-        // Dashboard User (tanpa login)
-        Route::view('/dashboard', 'user.dashboard')
-            ->name('dashboard');
+        // Dashboard User (tanpa login, ter-cache + preload agar cepat)
+        Route::get('/dashboard', function (PublicCatalogService $catalog) {
+            return view('user.dashboard', [
+                'initialCatalog' => $catalog->getUserDashboardPayload(),
+            ]);
+        })->name('dashboard');
 
-        // Informasi Kost (tanpa login)
-        Route::view('/informasi-kost', 'user.inform')
-            ->name('inform');
+        // Informasi Kost (tanpa login, ter-cache + preload agar cepat)
+        Route::get('/informasi-kost', function (PublicCatalogService $catalog) {
+            return view('user.inform', [
+                'initialCatalog' => $catalog->getUserInformationPayload(),
+            ]);
+        })->name('inform');
 
         // Kamar dan Fasilitas — DINAMIS dari database (tanpa login)
         Route::get('/rooms', [RoomController::class, 'index'])

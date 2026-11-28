@@ -12,12 +12,12 @@
 
     <style>
         :root {
-            --primary: #426b50;
-            --primary-hover: #2f503a;
-            --text-main: #1e3025;
-            --text-muted: #778078;
-            --border-color: #e6ede7;
-            --bg-body: #f8faf6;
+            --primary: #1B3D63;
+            --primary-hover: #2f5a8a;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --bg-body: #f8fafc;
             --sidebar-w: 260px;
         }
 
@@ -111,7 +111,7 @@
 
         /* Kartu Promo di Sidebar */
         .promo-card {
-            background: #edf4ee;
+            background: #eef4fa;
             border-radius: 12px;
             padding: 16px;
             margin-top: 32px;
@@ -237,7 +237,7 @@
         .avatar-lg {
             width: 90px;
             height: 90px;
-            background: #edf4ee;
+            background: #eef4fa;
             color: var(--primary);
             border-radius: 50%;
             display: flex;

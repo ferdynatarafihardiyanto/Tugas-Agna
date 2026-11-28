@@ -1,12 +1,11 @@
 :root {
     --primary: #426b50;
     --primary-dark: #2f503a;
-    --primary-light: #edf4ee;
-    --background: #f8faf6;
-    --text: #1e3025;
-    --muted: #778078;
+    --background: #f7f8f4;
+    --text: #24352a;
+    --muted: #7b847c;
     --sidebar-bg: #ffffff;
-    --sidebar-active: #426b50;
+    --sidebar-active: #4A80A8;
 }
 
 * {
@@ -37,9 +36,9 @@ body {
     overflow-y: auto;
     overflow-x: hidden;
     background: var(--sidebar-bg);
-    border-right: 1px solid #e6ede7;
+    border-right: 1px solid #263951;
     scrollbar-width: thin;
-    scrollbar-color: #c5d3c7 transparent;
+    scrollbar-color: #53647b transparent;
     transition: width .25s ease, transform .25s ease, padding .25s ease;
 }
 
@@ -52,7 +51,7 @@ body {
 }
 
 .sidebar::-webkit-scrollbar-thumb {
-    background: #c5d3c7;
+    background: #53647b;
     border-radius: 10px;
 }
 
@@ -77,20 +76,20 @@ body {
     width: 38px;
     height: 38px;
     border-radius: 11px;
-    background: var(--primary);
+    background: var(--sidebar-active);
     color: #fff;
     font-size: 22px;
 }
 
 .brand-text {
     overflow: hidden;
-    color: #1e3025;
+    color: #748598;
     white-space: nowrap;
 }
 
 .menu-label {
     margin: 12px 12px;
-    color: #8b968d;
+    color: #9aa9bb;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.4px;
@@ -105,35 +104,10 @@ body {
     gap: 5px;
 }
 
-.menu-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 45px;
-    padding: 13px 14px;
-    border-radius: 11px;
-    color: #5f6c62;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background .2s ease, color .2s ease;
-}
-
-.menu-link:hover {
-    color: var(--primary-dark);
-    background: var(--primary-light);
-}
-
-.menu-link.active {
-    color: #fff;
-    background: var(--sidebar-active);
-}
-
 .sidebar-footer {
     margin-top: auto;
     padding-top: 18px;
-    border-top: 1px solid #edf0eb;
+    border-top: 1px solid #edf0f5;
 }
 
 .btn-back-home {
@@ -144,10 +118,10 @@ body {
     width: 100%;
     min-height: 44px;
     padding: 11px 14px;
-    border: 1px solid #cde0cf;
+    border: 1px solid #d4e0ed;
     border-radius: 12px;
-    background: var(--primary-light);
-    color: var(--primary-dark);
+    background: #eaf2fb;
+    color: #1b3d63;
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
@@ -156,14 +130,35 @@ body {
 }
 
 .btn-back-home:hover {
-    background: var(--primary);
-    border-color: var(--primary);
+    background: #1b3d63;
+    border-color: #1b3d63;
     color: #ffffff;
 }
 
 .btn-back-home i {
     flex-shrink: 0;
     font-size: 16px;
+}
+
+.menu-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 45px;
+    padding: 13px 14px;
+    border-radius: 11px;
+    color: #748598;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .2s ease, color .2s ease;
+}
+
+.menu-link:hover,
+.menu-link.active {
+    color: #fff;
+    background: var(--sidebar-active);
 }
 
 .menu-icon {
@@ -473,8 +468,8 @@ body {
     align-items: center;
 
     background: conic-gradient(
-        #426b50 0deg 240deg,
-        #e8ede5 240deg 360deg
+        #4a80a8 0deg 240deg,
+        #e8edf3 240deg 360deg
     );
 
     position: relative;
@@ -495,12 +490,12 @@ body {
     font-size: 42px;
     font-weight: 800;
     line-height: 1.2;
-    color: #1e3025;
+    color: #0a1931;
 }
 
 .room-total-label {
     font-size: 13px;
-    color: #778078;
+    color: #7b8798;
     margin-top: 5px;
 }
 
@@ -531,8 +526,8 @@ body {
 }
 
 .occupied-icon {
-    background: #edf4ee;
-    color: #426b50;
+    background: #e7f1fb;
+    color: #4a80a8;
 }
 
 .available-icon {
@@ -556,12 +551,12 @@ body {
     align-items: center;
     gap: 8px;
     margin-bottom: 9px;
-    color: #5f6c62;
+    color: #536174;
     font-size: 13px;
 }
 
 .room-status-heading strong {
-    color: #1e3025;
+    color: #0a1931;
     font-size: 14px;
     white-space: nowrap;
 }
@@ -569,14 +564,14 @@ body {
 .room-status-heading strong small {
     font-size: 11px;
     font-weight: 500;
-    color: #778078;
+    color: #8a95a5;
 }
 
 .room-progress {
     height: 7px;
     width: 100%;
     border-radius: 20px;
-    background: #edf0eb;
+    background: #edf0f5;
     overflow: hidden;
 }
 
@@ -586,7 +581,7 @@ body {
 }
 
 .occupied-bar {
-    background: #426b50;
+    background: #4a80a8;
 }
 
 .available-bar {
@@ -603,7 +598,7 @@ body {
     margin-top: 5px;
     font-size: 11px;
     font-weight: 600;
-    color: #778078;
+    color: #8994a4;
 }
 
 
@@ -627,7 +622,7 @@ body {
     align-items: flex-start;
     gap: 14px;
     padding: 17px 0;
-    border-bottom: 1px solid #edf0eb;
+    border-bottom: 1px solid #edf0f5;
 }
 
 .activity-item:last-child {
@@ -647,8 +642,8 @@ body {
 }
 
 .activity-blue {
-    background: #edf4ee;
-    color: #426b50;
+    background: #e7f1fb;
+    color: #4a80a8;
 }
 
 .activity-green {
@@ -674,7 +669,7 @@ body {
 
 .activity-content h3 {
     margin: 0;
-    color: #1e3025;
+    color: #263448;
     font-size: 13px;
     font-weight: 600;
     line-height: 1.6;
@@ -682,7 +677,7 @@ body {
 
 .activity-content p {
     margin: 5px 0 0;
-    color: #778078;
+    color: #929baa;
     font-size: 11px;
     line-height: 1.5;
 }
@@ -734,7 +729,7 @@ body {
 
 .room-management-heading p {
     margin: 0;
-    color: #778078;
+    color: #929baa;
     font-size: 13px;
 }
 
@@ -744,10 +739,10 @@ body {
     justify-content: center;
     gap: 9px;
     padding: 11px 17px;
-    border: 1px solid #dce5da;
+    border: 1px solid #e0e4ea;
     border-radius: 10px;
     background: #ffffff;
-    color: #1e3025;
+    color: #172033;
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
@@ -760,15 +755,15 @@ body {
 }
 
 .btn-add-room:hover {
-    background: #f3f6f2;
-    border-color: #c8d5ca;
+    background: #f4f6f9;
+    border-color: #cbd2dc;
 }
 
 /* Wrapper tabel */
 .room-table-wrapper {
     width: 100%;
     overflow-x: auto;
-    border: 1px solid #edf0eb;
+    border: 1px solid #edf0f5;
     border-radius: 12px;
 }
 
@@ -780,27 +775,27 @@ body {
 }
 
 .room-table thead {
-    background: #f8faf6;
+    background: #f8fafc;
 }
 
 .room-table th {
     padding: 15px 16px;
-    color: #778078;
+    color: #778397;
     font-size: 11px;
     font-weight: 700;
     text-align: left;
     white-space: nowrap;
     text-transform: uppercase;
     letter-spacing: 0.3px;
-    border-bottom: 1px solid #edf0eb;
+    border-bottom: 1px solid #edf0f5;
 }
 
 .room-table td {
     padding: 16px;
-    color: #24352a;
+    color: #354256;
     font-size: 13px;
     vertical-align: middle;
-    border-bottom: 1px solid #edf0eb;
+    border-bottom: 1px solid #f0f2f6;
 }
 
 .room-table tbody tr:last-child td {
@@ -808,11 +803,11 @@ body {
 }
 
 .room-table tbody tr:hover {
-    background: #f8faf6;
+    background: #fbfcfe;
 }
 
 .room-table td strong {
-    color: #1e3025;
+    color: #172033;
     font-weight: 700;
 }
 
@@ -823,7 +818,7 @@ body {
     height: 58px;
     object-fit: cover;
     border-radius: 9px;
-    background: #edf0eb;
+    background: #edf0f5;
 }
 
 /* Tipe kamar */
@@ -831,8 +826,8 @@ body {
     display: inline-block;
     padding: 6px 10px;
     border-radius: 7px;
-    background: #edf4ee;
-    color: #5f6c62;
+    background: #f0f3f8;
+    color: #536174;
     font-size: 11px;
     font-weight: 600;
     white-space: nowrap;
@@ -840,7 +835,7 @@ body {
 
 /* Harga */
 .room-price {
-    color: #1e3025 !important;
+    color: #172033 !important;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -848,7 +843,7 @@ body {
 .room-price span {
     display: block;
     margin-top: 4px;
-    color: #778078;
+    color: #929baa;
     font-size: 11px;
     font-weight: 400;
 }
@@ -865,7 +860,7 @@ body {
 .room-facilities span {
     padding: 5px 8px;
     border-radius: 6px;
-    background: #f3f6f2;
+    background: #f5f7fa;
     color: #69768a;
     font-size: 10px;
     white-space: nowrap;
@@ -890,12 +885,12 @@ body {
 }
 
 .status-occupied {
-    background: #edf4ee;
-    color: #426b50;
+    background: #e7f1fb;
+    color: #3975a5;
 }
 
 .status-occupied > span {
-    background: #426b50;
+    background: #4a80a8;
 }
 
 .status-available {
@@ -929,7 +924,7 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #e6ede7;
+    border: 1px solid #e8ecf2;
     border-radius: 8px;
     background: #ffffff;
     font-size: 14px;
@@ -938,7 +933,7 @@ body {
 }
 
 .action-detail {
-    color: #426b50;
+    color: #4a80a8;
 }
 
 .action-edit {
@@ -950,7 +945,7 @@ body {
 }
 
 .action-detail:hover {
-    background: #edf4ee;
+    background: #e7f1fb;
 }
 
 .action-edit:hover {
@@ -964,7 +959,7 @@ body {
 /* Footer tabel */
 .room-table-footer {
     padding-top: 16px;
-    color: #778078;
+    color: #929baa;
     font-size: 12px;
 }
 
@@ -1105,7 +1100,7 @@ body {
         inset: 0;
         z-index: 1040;
         display: block;
-        background: rgba(30, 48, 37, .55);
+        background: rgba(8, 19, 34, .55);
         opacity: 0;
         visibility: hidden;
         transition: opacity .25s ease, visibility .25s ease;
@@ -1177,7 +1172,7 @@ body {
     gap: 42px;
     margin: 28px 0;
     padding: 44px 40px;
-    background: #f8faf6;
+    background: #f6fafd;
     border: 1px solid #e8ede5;
     border-radius: 28px;
     overflow: hidden;
@@ -1246,31 +1241,31 @@ body {
 
 .btn-hero-primary {
     color: #ffffff;
-    background: #426b50;
+    background: #1b3d63;
     border: 1px solid #426b50;
     box-shadow: 0 7px 18px rgba(66, 107, 80, 0.15);
 }
 
-.btn-hero-primary:hover {
+/* .btn-hero-primary:hover {
     color: #ffffff;
-    background: #2f503a;
-    border-color: #2f503a;
+    background: #34573f;
+    border-color: #34573f;
     transform: translateY(-2px);
-}
+} */
 
 .btn-hero-primary i {
     font-size: 17px;
 }
 
 .btn-hero-secondary {
-    color: #426b50;
+    color: #1b3d63;
     background: #ffffff;
     border: 1px solid #dce5da;
 }
 
 .btn-hero-secondary:hover {
     color: #ffffff;
-    background: #426b50;
+    background: #1b3d63;
     border-color: #426b50;
     transform: translateY(-2px);
 }
@@ -1522,8 +1517,8 @@ body {
 }
 
 .icon-facility {
-    color: #426b50;
-    background: #edf4ee;
+    color: #4a80a8;
+    background: #eaf2f8;
 }
 
 .icon-status {
@@ -1715,7 +1710,7 @@ body {
     left: 13px;
     padding: 7px 12px;
     color: #ffffff;
-    background: #426b50;
+    background: #4a80a8;
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 8px;
     font-size: 11px;
@@ -1812,7 +1807,7 @@ body {
     min-height: 43px;
     margin-top: auto;
     padding: 10px 12px;
-    color: #426b50;
+    color: #1b3d63;
     background: #ffffff;
     border: 1px solid #d8e4d7;
     border-radius: 10px;
@@ -1824,8 +1819,8 @@ body {
 
 .room-detail-button:hover {
     color: #ffffff;
-    background: #426b50;
-    border-color: #426b50;
+    background: #1b3d63;
+    border-color: #1b3d63;
 }
 
 .room-detail-button i {
@@ -1972,8 +1967,8 @@ body {
 }
 
 .icon-blue {
-    background: #edf4ee;
-    color: #426b50;
+    background: #eaf2fb;
+    color: #3974ad;
 }
 
 .icon-orange {
@@ -2104,7 +2099,7 @@ body {
     min-width: 175px;
 
     border-radius: 12px;
-    background: #426b50;
+    background: #1b3d63;
     color: #ffffff;
 
     font-size: 13px;
@@ -2115,7 +2110,7 @@ body {
 }
 
 .btn-ask-omah:hover {
-    background: #2f503a;
+    background: #1b3d63;
     color: #ffffff;
     transform: translateY(-2px);
     box-shadow: 0 7px 16px rgba(66, 107, 80, 0.18);
@@ -2225,7 +2220,7 @@ body {
     width: 43px;
     height: 43px;
     border-radius: 13px;
-    background: #426b50;
+    background: #1b3d63;
     color: #ffffff;
     font-size: 21px;
 }
