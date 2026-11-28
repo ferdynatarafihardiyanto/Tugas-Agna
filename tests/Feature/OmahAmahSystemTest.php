@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -622,5 +623,73 @@ class OmahAmahSystemTest extends TestCase
 
         $user->refresh();
         $this->assertTrue(Hash::check('brandnewpass123', $user->password));
+    }
+
+    public function test_cloudinary_upload_integration_for_rooms_admin_and_user_profile(): void
+    {
+        config([
+            'services.cloudinary.cloud_name' => 'demo-cloud',
+            'services.cloudinary.api_key' => 'demo-key',
+            'services.cloudinary.api_secret' => 'demo-secret',
+            'services.cloudinary.folder' => 'omah-amah',
+        ]);
+
+        $roomUrl = 'https://res.cloudinary.com/demo-cloud/image/upload/v1700000001/omah-amah/rooms/room-pic.jpg';
+        $profileUrl = 'https://res.cloudinary.com/demo-cloud/image/upload/v1700000002/omah-amah/profile/user-pic.jpg';
+
+        Http::fake([
+            'https://api.cloudinary.com/v1_1/demo-cloud/image/upload' => Http::sequence()
+                ->push(['secure_url' => $roomUrl, 'public_id' => 'omah-amah/rooms/room-pic'], 200)
+                ->push(['secure_url' => $profileUrl, 'public_id' => 'omah-amah/profile/user-pic'], 200),
+            'https://api.cloudinary.com/v1_1/demo-cloud/image/destroy' => Http::response(['result' => 'ok'], 200),
+        ]);
+
+        // Admin uploads room image to Cloudinary
+        $admin = $this->createAdmin();
+        $this->actingAs($admin);
+
+        $roomRes = $this->post('/api/rooms', [
+            'room_code' => 'CL01',
+            'name' => 'Kamar Cloud',
+            'room_type' => 'premium',
+            'monthly_price' => 1500000,
+            'availability' => 'tersedia',
+            'image_file' => UploadedFile::fake()->image('cloud-room.jpg', 500, 400),
+        ], ['Accept' => 'application/json'])->assertStatus(201);
+
+        $roomId = $roomRes->json('data.id');
+        $this->assertDatabaseHas('rooms', [
+            'id' => $roomId,
+            'image_url' => $roomUrl,
+        ]);
+
+        // Penghuni uploads profile photo to Cloudinary and views render URL directly (not /storage/https://...)
+        $penghuni = $this->createPenghuni();
+        $this->actingAs($penghuni);
+
+        $this->post('/user/profile/photo', [
+            'photo' => UploadedFile::fake()->image('cloud-avatar.jpg', 300, 300),
+        ])->assertRedirect('/user/profile');
+
+        $penghuni->refresh();
+        $this->assertSame($profileUrl, $penghuni->profile_photo);
+        $this->assertSame($profileUrl, $penghuni->profile_photo_url);
+
+        $this->get('/user/dashboard')
+            ->assertStatus(200)
+            ->assertSee($profileUrl, false)
+            ->assertDontSee('storage/https://', false);
+
+        $this->get('/user/profile')
+            ->assertStatus(200)
+            ->assertSee($profileUrl, false)
+            ->assertDontSee('storage/https://', false);
+
+        // Deleting room triggers Cloudinary destroy call
+        $this->actingAs($admin);
+        $this->deleteJson("/api/rooms/{$roomId}")->assertStatus(200);
+
+        Http::assertSent(fn ($request) => $request->url() === 'https://api.cloudinary.com/v1_1/demo-cloud/image/destroy'
+            && $request['public_id'] === 'omah-amah/rooms/room-pic');
     }
 }

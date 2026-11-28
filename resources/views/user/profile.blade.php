@@ -552,8 +552,8 @@
 @php
     $user = auth()->user();
     $initial = strtoupper(substr($user->name ?? 'U', 0, 1));
-    // Cek foto dari kolom 'profile_photo' atau fallback 'photo'
-    $userPhoto = $user->profile_photo ?? $user->photo ?? null;
+    // Cek foto dari URL Cloudinary atau path storage lokal
+    $userPhoto = $user->profile_photo_url;
 @endphp
 
 <!-- ===========================
@@ -631,7 +631,7 @@
         <div class="user-profile-top">
             <div class="avatar-sm">
                 @if($userPhoto)
-                    <img src="{{ asset('storage/'.$userPhoto) }}" alt="Foto" style="width:100%;height:100%;object-fit:cover;">
+                    <img src="{{ $userPhoto }}" alt="Foto" style="width:100%;height:100%;object-fit:cover;">
                 @else
                     {{ $initial }}
                 @endif
@@ -671,7 +671,7 @@
                 <div class="card-clean">
                     <div class="profile-center">
                         @if($userPhoto)
-                            <img id="avatarPreview" src="{{ asset('storage/'.$userPhoto) }}" alt="Foto" style="width:90px;height:90px;border-radius:50%;object-fit:cover;margin:0 auto 16px;display:block;">
+                            <img id="avatarPreview" src="{{ $userPhoto }}" alt="Foto" style="width:90px;height:90px;border-radius:50%;object-fit:cover;margin:0 auto 16px;display:block;">
                             <div id="avatarDefault" class="avatar-lg" style="display:none;">{{ $initial }}</div>
                         @else
                             <div id="avatarDefault" class="avatar-lg">{{ $initial }}</div>

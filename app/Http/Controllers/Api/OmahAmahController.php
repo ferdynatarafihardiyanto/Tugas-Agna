@@ -3,15 +3,18 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\MediaStorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class OmahAmahController extends Controller
 {
+    public function __construct(private readonly MediaStorageService $media)
+    {
+    }
     // =========================================================
     // 1. API KAMAR
     // =========================================================
@@ -91,8 +94,16 @@ class OmahAmahController extends Controller
         $imagePath = null;
 
         if ($request->hasFile('image_file')) {
-            $path = $request->file('image_file')->store('rooms', 'public');
-            $imagePath = '/storage/' . $path;
+            try {
+                $imagePath = $this->media->uploadImage($request->file('image_file'), 'rooms', true);
+            } catch (\Throwable $e) {
+                report($e);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal mengunggah gambar kamar.',
+                ], 500);
+            }
         }
 
         $id = DB::table('rooms')->insertGetId([
@@ -176,15 +187,18 @@ class OmahAmahController extends Controller
         $imagePath = $room->image_url;
 
         if ($request->hasFile('image_file')) {
-            if (!empty($room->image_url) && str_contains($room->image_url, '/storage/')) {
-                $relative = Str::after($room->image_url, '/storage/');
-                if (Storage::disk('public')->exists($relative)) {
-                    Storage::disk('public')->delete($relative);
-                }
-            }
+            try {
+                $newImagePath = $this->media->uploadImage($request->file('image_file'), 'rooms', true);
+                $this->media->deleteImage($room->image_url);
+                $imagePath = $newImagePath;
+            } catch (\Throwable $e) {
+                report($e);
 
-            $path = $request->file('image_file')->store('rooms', 'public');
-            $imagePath = '/storage/' . $path;
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal mengunggah gambar kamar.',
+                ], 500);
+            }
         }
 
         DB::table('rooms')
@@ -228,12 +242,7 @@ class OmahAmahController extends Controller
             ], 404);
         }
 
-        if (!empty($room->image_url) && str_contains($room->image_url, '/storage/')) {
-            $relative = Str::after($room->image_url, '/storage/');
-            if (Storage::disk('public')->exists($relative)) {
-                Storage::disk('public')->delete($relative);
-            }
-        }
+        $this->media->deleteImage($room->image_url);
 
         DB::table('room_facility')->where('room_id', $id)->delete();
         DB::table('rooms')->where('id', $id)->delete();
@@ -837,14 +846,20 @@ class OmahAmahController extends Controller
         $fotoPath = $profile ? $profile->foto_url : null;
 
         if ($request->hasFile('foto_file')) {
-            if (!empty($profile->foto_url) && str_contains($profile->foto_url, '/storage/')) {
-                $relative = Str::after($profile->foto_url, '/storage/');
-                if (Storage::disk('public')->exists($relative)) {
-                    Storage::disk('public')->delete($relative);
+            try {
+                $newFotoPath = $this->media->uploadImage($request->file('foto_file'), 'profiles', true);
+                if ($profile && !empty($profile->foto_url)) {
+                    $this->media->deleteImage($profile->foto_url);
                 }
+                $fotoPath = $newFotoPath;
+            } catch (\Throwable $e) {
+                report($e);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal mengunggah foto profil admin.',
+                ], 500);
             }
-            $path = $request->file('foto_file')->store('profiles', 'public');
-            $fotoPath = '/storage/' . $path;
         }
 
         $exists = DB::table('admin_profiles')

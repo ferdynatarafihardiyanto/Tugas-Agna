@@ -49,4 +49,22 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    /**
+     * Resolve profile photo URL for either local storage paths or external URLs (e.g. Cloudinary).
+     */
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        $photo = $this->profile_photo ?? $this->photo;
+
+        if (empty($photo)) {
+            return null;
+        }
+
+        if (str_starts_with($photo, 'http://') || str_starts_with($photo, 'https://') || str_starts_with($photo, '/storage/')) {
+            return $photo;
+        }
+
+        return asset('storage/' . ltrim($photo, '/'));
+    }
 }

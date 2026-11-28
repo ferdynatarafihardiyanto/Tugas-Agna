@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Services\MediaStorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
+    public function __construct(private readonly MediaStorageService $media)
+    {
+    }
+
     public function index()
     {
         $user = Auth::user();
@@ -34,7 +38,7 @@ class ProfileController extends Controller
             'gender'           => 'nullable|string',
             'birth_date'       => 'nullable|date',
             'occupation'       => 'nullable|string',
-            'domicile_address' => 'nullable|string', // Sesuai DB
+            'domicile_address' => 'nullable|string',
             'profile_photo'    => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
@@ -46,17 +50,25 @@ class ProfileController extends Controller
             'gender',
             'birth_date',
             'occupation',
-            'domicile_address' // Sesuai DB
+            'domicile_address',
         ]);
 
-        // 3. Handle Upload Foto
+        // 3. Handle Upload Foto (Cloudinary di Vercel/prod atau public disk lokal)
         if ($request->hasFile('profile_photo')) {
-            foreach (array_unique(array_filter([$user->profile_photo, $user->photo])) as $oldPhoto) {
-                if (Storage::disk('public')->exists($oldPhoto)) {
-                    Storage::disk('public')->delete($oldPhoto);
-                }
+            try {
+                $storedPath = $this->media->uploadImage($request->file('profile_photo'), 'profile', false);
+            } catch (\Throwable $e) {
+                report($e);
+
+                return back()
+                    ->withInput()
+                    ->withErrors(['profile_photo' => 'Gagal mengunggah foto profil.']);
             }
-            $storedPath = $request->file('profile_photo')->store('profile', 'public');
+
+            foreach (array_unique(array_filter([$user->profile_photo, $user->photo])) as $oldPhoto) {
+                $this->media->deleteImage($oldPhoto);
+            }
+
             $data['profile_photo'] = $storedPath;
             $data['photo'] = $storedPath;
         }
@@ -81,13 +93,18 @@ class ProfileController extends Controller
             'photo' => 'required|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        foreach (array_unique(array_filter([$user->profile_photo, $user->photo])) as $oldPhoto) {
-            if (Storage::disk('public')->exists($oldPhoto)) {
-                Storage::disk('public')->delete($oldPhoto);
-            }
+        try {
+            $path = $this->media->uploadImage($request->file('photo'), 'profile', false);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withErrors(['photo' => 'Gagal mengunggah foto profil.']);
         }
 
-        $path = $request->file('photo')->store('profile', 'public');
+        foreach (array_unique(array_filter([$user->profile_photo, $user->photo])) as $oldPhoto) {
+            $this->media->deleteImage($oldPhoto);
+        }
+
         $user->update([
             'profile_photo' => $path,
             'photo' => $path,

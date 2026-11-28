@@ -82,13 +82,13 @@
                style="text-decoration:none; color:inherit; cursor:pointer;">
 
                 @php
-                    $userPhoto = auth()->check() ? (auth()->user()->profile_photo ?? auth()->user()->photo) : null;
+                    $userPhoto = auth()->check() ? auth()->user()->profile_photo_url : null;
                 @endphp
 
                 @if($userPhoto)
 
                     <img
-                        src="{{ asset('storage/' . $userPhoto) }}"
+                        src="{{ $userPhoto }}"
                         class="avatar"
                         alt="Foto Profil"
                         style="width:45px;height:45px;border-radius:50%;object-fit:cover;"
