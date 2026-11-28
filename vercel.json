@@ -1,21 +1,35 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
-  "framework": null,
-  "buildCommand": "echo Skip Vite build",
-  "outputDirectory": "public",
-  "functions": {
-    "api/index.php": {
-      "runtime": "vercel-php@0.7.4"
-    }
-  },
-  "routes": [
+  "builds": [
     {
-      "src": "/(index\\.php|\\.htaccess)",
-      "dest": "/api/index.php"
+      "src": "api/index.php",
+      "use": "vercel-php@0.7.4"
     },
     {
-      "handle": "filesystem"
+      "src": "public/css/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "public/js/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "public/favicon.ico",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "public/robots.txt",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(css|js)/(.*)",
+      "dest": "/public/$1/$2"
+    },
+    {
+      "src": "/(favicon\\.ico|robots\\.txt)",
+      "dest": "/public/$1"
     },
     {
       "src": "/(.*)",
