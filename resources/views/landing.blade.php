@@ -19,12 +19,13 @@
 
     <style>
         :root {
-            --primary: #426b50;
-            --primary-dark: #2f503a;
-            --primary-light: #edf4ee;
-            --dark: #1e3025;
-            --muted: #778078;
-            --cream: #f8faf6;
+            --primary: #1b3d63;
+            --primary-dark: #2e6295;
+            --accent: #3974ad;
+            --primary-light: #eaf2fb;
+            --dark: #1e293b;
+            --muted: #64748b;
+            --cream: #f8fafc;
         }
 
         * {
@@ -75,7 +76,7 @@
 
         .navbar-nav .nav-link {
             margin: 0 9px;
-            color: #536057;
+            color: #536174;
             font-size: 13px;
             font-weight: 600;
             transition: .2s;
@@ -141,7 +142,7 @@
             width: 450px;
             height: 450px;
             border-radius: 50%;
-            background: #e8f0e8;
+            background: #eaf2fb;
             content: "";
         }
 
@@ -156,8 +157,8 @@
             gap: 8px;
             padding: 8px 13px;
             border-radius: 30px;
-            color: var(--primary);
-            background: #e9f1e9;
+            color: var(--accent);
+            background: var(--primary-light);
             font-size: 12px;
             font-weight: 700;
         }
@@ -165,7 +166,7 @@
         .hero h1 {
             max-width: 590px;
             margin: 22px 0 18px;
-            color: #24382a;
+            color: #1e293b;
             font-size: clamp(36px, 5vw, 58px);
             font-weight: 800;
             line-height: 1.18;
@@ -173,13 +174,13 @@
         }
 
         .hero h1 span {
-            color: var(--primary);
+            color: var(--accent);
         }
 
         .hero-description {
             max-width: 510px;
             margin-bottom: 28px;
-            color: #778078;
+            color: var(--muted);
             font-size: 15px;
             line-height: 1.9;
         }
@@ -195,7 +196,7 @@
             height: 410px;
             object-fit: cover;
             border-radius: 25px;
-            box-shadow: 0 25px 60px rgba(36,56,42,.15);
+            box-shadow: 0 25px 60px rgba(27,61,99,.15);
         }
 
         .hero-floating {
@@ -218,7 +219,7 @@
             width: 43px;
             height: 43px;
             border-radius: 12px;
-            color: var(--primary);
+            color: var(--accent);
             background: var(--primary-light);
             font-size: 20px;
         }
@@ -240,7 +241,7 @@
 
         .section-label {
             margin-bottom: 12px;
-            color: var(--primary);
+            color: var(--accent);
             font-size: 12px;
             font-weight: 800;
             letter-spacing: 1.5px;
@@ -249,7 +250,7 @@
 
         .section-title {
             margin-bottom: 15px;
-            color: #26382b;
+            color: #1e293b;
             font-size: clamp(27px, 3vw, 37px);
             font-weight: 800;
             letter-spacing: -1.2px;
@@ -297,7 +298,7 @@
             width: 32px;
             height: 32px;
             border-radius: 9px;
-            color: var(--primary);
+            color: var(--accent);
             background: var(--primary-light);
         }
 
@@ -329,15 +330,15 @@
         .feature-card {
             height: 100%;
             padding: 28px 24px;
-            border: 1px solid #edf0eb;
+            border: 1px solid #e8edf3;
             border-radius: 17px;
             background: #fff;
             transition: .25s;
         }
 
         .feature-card:hover {
-            border-color: #d5e4d7;
-            box-shadow: 0 15px 35px rgba(40,70,45,.08);
+            border-color: #d8e6f7;
+            box-shadow: 0 15px 35px rgba(27,61,99,.08);
             transform: translateY(-5px);
         }
 
@@ -349,7 +350,7 @@
             height: 52px;
             margin-bottom: 20px;
             border-radius: 14px;
-            color: var(--primary);
+            color: var(--accent);
             background: var(--primary-light);
             font-size: 23px;
         }
@@ -375,14 +376,14 @@
         .room-card {
             overflow: hidden;
             height: 100%;
-            border: 1px solid #edf0eb;
+            border: 1px solid #e8edf3;
             border-radius: 17px;
             background: white;
             transition: .25s;
         }
 
         .room-card:hover {
-            box-shadow: 0 15px 35px rgba(0,0,0,.08);
+            box-shadow: 0 15px 35px rgba(27,61,99,.08);
             transform: translateY(-5px);
         }
 
@@ -400,7 +401,7 @@
             display: inline-block;
             padding: 6px 10px;
             border-radius: 20px;
-            color: var(--primary);
+            color: var(--accent);
             background: var(--primary-light);
             font-size: 10px;
             font-weight: 800;
@@ -421,8 +422,8 @@
 
         .room-price {
             padding-top: 14px;
-            border-top: 1px solid #edf0eb;
-            color: var(--primary);
+            border-top: 1px solid #e8edf3;
+            color: var(--accent);
             font-size: 18px;
             font-weight: 800;
         }
@@ -479,7 +480,7 @@
         /* LOCATION */
         .location-card {
             padding: 30px;
-            border: 1px solid #edf0eb;
+            border: 1px solid #e8edf3;
             border-radius: 17px;
             background: white;
         }
@@ -502,7 +503,7 @@
             width: 42px;
             height: 42px;
             border-radius: 12px;
-            color: var(--primary);
+            color: var(--accent);
             background: var(--primary-light);
             font-size: 18px;
         }
@@ -536,13 +537,15 @@
 
         .cta-box {
             padding: 50px 25px;
+            border: 1px solid #d8e6f7;
             border-radius: 22px;
-            background: #eaf2e9;
+            background: linear-gradient(120deg, #eaf2fb 0%, #dceafb 100%);
             text-align: center;
         }
 
         .cta-box h2 {
             margin-bottom: 13px;
+            color: #1e293b;
             font-size: 30px;
             font-weight: 800;
         }
@@ -557,7 +560,7 @@
         footer {
             padding: 55px 0 22px;
             color: rgba(255,255,255,.8);
-            background: #203629;
+            background: #172f4d;
         }
 
         footer .footer-brand {
@@ -821,7 +824,7 @@
 </section>
 
 <!-- FASILITAS -->
-<section class="section" id="fasilitas" style="background:#f8faf6;">
+<section class="section" id="fasilitas" style="background: var(--cream);">
     <div class="container">
         <div class="text-center mb-5">
             <div class="section-label">Fasilitas dan Layanan</div>
@@ -999,7 +1002,7 @@
             <div class="row g-0 align-items-center">
                 <div class="col-lg-6">
                     <div class="laundry-content">
-                        <div class="section-label" style="color:#d8ead9;">
+                        <div class="section-label" style="color:#d8e8f8;">
                             Layanan Penghuni
                         </div>
 
@@ -1019,7 +1022,7 @@
                             Minimal {{ rtrim(rtrim(number_format((float) ($laundry->minimum_weight ?? 3), 1, '.', ''), '0'), '.') }} kg · Estimasi pengerjaan {{ $laundry->estimated_days ?? 3 }} hari
                         </p>
 
-                        <a href="{{ route('user.dashboard') }}" class="btn btn-light rounded-3 px-4 py-3 fw-bold" style="font-size:13px;">
+                        <a href="{{ route('user.dashboard') }}" class="btn btn-light rounded-3 px-4 py-3 fw-bold" style="font-size:13px; color:#1b3d63;">
                             Lihat Informasi Layanan
                             <i class="bi bi-arrow-right ms-2"></i>
                         </a>
@@ -1041,7 +1044,7 @@
 </section>
 
 <!-- LOKASI -->
-<section class="section" id="lokasi" style="background:#f8faf6;">
+<section class="section" id="lokasi" style="background: var(--cream);">
     <div class="container">
         <div class="text-center mb-5">
             <div class="section-label">Lokasi Kami</div>

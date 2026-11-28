@@ -56,6 +56,7 @@ class OmahAmahSystemTest extends TestCase
         $this->get('/')
             ->assertStatus(200)
             ->assertSee('Dashboard Kos')
+            ->assertSee('--primary: #1b3d63;')
             ->assertSee('/user/dashboard', false);
 
         $this->get('/admin')
