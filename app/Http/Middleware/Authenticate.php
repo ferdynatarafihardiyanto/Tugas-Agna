@@ -15,6 +15,10 @@ class Authenticate extends Middleware
     protected function redirectTo($request)
     {
         if (! $request->expectsJson()) {
+            if ($request->is('dashboard*', 'rooms*', 'facilities*', 'information*', 'laundry*', 'chatbot*', 'questions*', 'settings*')) {
+                return route('admin.login');
+            }
+
             return route('login');
         }
     }

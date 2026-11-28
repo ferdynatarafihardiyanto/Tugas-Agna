@@ -2,39 +2,72 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\RoomController;
-use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\AuthController;
 
 /*
 |--------------------------------------------------------------------------
-| ROUTE UTAMA
+| ROUTE UTAMA (LANDING PAGE)
 |--------------------------------------------------------------------------
 */
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    $kostProfile = null;
+    $totalRooms = 21;
+    $totalRoomTypes = 3;
+    $laundry = null;
+
+    try {
+        $kostProfile = DB::table('kost_profiles')->first();
+        $activeRoomsCount = DB::table('rooms')->where('is_active', true)->count();
+        if ($activeRoomsCount > 0) {
+            $totalRooms = $activeRoomsCount;
+        }
+        $typeCount = DB::table('rooms')->where('is_active', true)->distinct('room_type')->count('room_type');
+        if ($typeCount > 0) {
+            $totalRoomTypes = $typeCount;
+        }
+        $laundry = DB::table('laundry_services')->where('id', 1)->first();
+    } catch (\Throwable $e) {
+        // Fallback ke konten default landing page jika tabel belum dimigrasi
+    }
+
+    return view('landing', compact('kostProfile', 'totalRooms', 'totalRoomTypes', 'laundry'));
+})->name('home');
 
 
 /*
 |--------------------------------------------------------------------------
-| ROUTE LOGIN (GET)
+| ROUTE LOGIN PENGHUNI & LOGIN ADMIN (/admin)
 |--------------------------------------------------------------------------
 */
 
 Route::get('/login', function () {
-    return view('welcome');
+    if (Auth::check()) {
+        if (in_array(Auth::user()->role, ['admin', 'super_admin'], true)) {
+            return redirect()->route('dashboard');
+        }
+
+        return redirect()->route('user.dashboard');
+    }
+
+    return view('welcome', ['isAdminLogin' => false]);
 })->name('login');
+
+Route::get('/admin', function () {
+    if (Auth::check() && in_array(Auth::user()->role, ['admin', 'super_admin'], true)) {
+        return redirect()->route('dashboard');
+    }
+
+    return view('welcome', ['isAdminLogin' => true]);
+})->name('admin.login');
 
 
 /*
 |--------------------------------------------------------------------------
-| ROUTE LOGIN (POST) — MEMBUAT SESSION LARAVEL
-|--------------------------------------------------------------------------
-| Route ini WAJIB ada di web.php (bukan api.php) agar session aktif.
-| Login via AJAX di welcome.blade.php akan memanggil /api/login.
+| ROUTE LOGIN / LOGOUT AJAX (SESSION LARAVEL)
 |--------------------------------------------------------------------------
 */
 
@@ -86,60 +119,51 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| ROUTE USER (PENGHUNI) — DIPROTEKSI AUTH
-|--------------------------------------------------------------------------
-| Semua halaman user sekarang butuh login.
-| Tanpa login → redirect ke /login (expected behavior).
+| ROUTE USER (PENGHUNI) — AKSES LANGSUNG TANPA LOGIN DARI LANDING PAGE
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth'])
-    ->prefix('user')
+Route::prefix('user')
     ->name('user.')
     ->group(function () {
-
-        // Dashboard
+        // Dashboard User (tanpa login)
         Route::view('/dashboard', 'user.dashboard')
             ->name('dashboard');
 
-        // Informasi Kost
+        // Informasi Kost (tanpa login)
         Route::view('/informasi-kost', 'user.inform')
             ->name('inform');
 
-        // Kamar dan Fasilitas — DINAMIS dari database
+        // Kamar dan Fasilitas — DINAMIS dari database (tanpa login)
         Route::get('/rooms', [RoomController::class, 'index'])
             ->name('rooms');
 
-        // Detail kamar — dinamis berdasarkan slug
-        // Contoh: /user/rooms/standard, /user/rooms/kamar-melati, dll
+        // Detail kamar — dinamis berdasarkan slug (tanpa login)
         Route::get('/rooms/{slug}', [RoomController::class, 'show'])
             ->name('rooms.show');
 
-        // Chatbot
+        // Chatbot AI (tanpa login)
         Route::view('/chatbot', 'user.chatbot')
             ->name('chatbot');
 
         /*
         |------------------------------------------------------------------
-        | PROFIL USER
-        |------------------------------------------------------------------
-        | GET /user/profile  → tampilkan halaman profil
-        | PATCH /user/profile → simpan perubahan data
+        | PROFIL USER — TETAP BUTUH LOGIN
         |------------------------------------------------------------------
         */
-        Route::get('/profile', [ProfileController::class, 'index'])
-            ->name('profile');
+        Route::middleware(['auth'])->group(function () {
+            Route::get('/profile', [ProfileController::class, 'index'])
+                ->name('profile');
 
-        Route::patch('/profile', [ProfileController::class, 'update'])
-            ->name('profile.update');
+            Route::patch('/profile', [ProfileController::class, 'update'])
+                ->name('profile.update');
 
-        // Upload foto profil
-        Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
-            ->name('profile.photo');
+            Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
+                ->name('profile.photo');
 
-        // Update password
-        Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
-            ->name('profile.password');
+            Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
+                ->name('profile.password');
+        });
     });
 
 
@@ -150,15 +174,15 @@ Route::middleware(['auth'])
 */
 
 Route::post('/logout', function () {
+    $wasAdmin = in_array(Auth::user()?->role, ['admin', 'super_admin'], true);
 
     Auth::logout();
 
     request()->session()->invalidate();
     request()->session()->regenerateToken();
 
-    return redirect('/')
+    return redirect($wasAdmin ? route('admin.login') : '/')
         ->with('success', 'Berhasil logout.');
-
 })->middleware('auth')->name('logout');
 
 
@@ -169,9 +193,7 @@ Route::post('/logout', function () {
 */
 
 Route::get('/reset-password/{token}', function ($token) {
-
     return view('reset-password', [
         'token' => $token
     ]);
-
 })->name('password.reset');

@@ -77,7 +77,7 @@
 
 
             <!-- PROFIL PENGHUNI -->
-            <a href="{{ route('user.profile') }}"
+            <a href="{{ auth()->check() ? route('user.profile') : route('login') }}"
                class="profile"
                style="text-decoration:none; color:inherit; cursor:pointer;">
 
@@ -105,11 +105,11 @@
                 <div class="profile-details">
 
                     <div class="profile-name">
-                        {{ auth()->check() ? auth()->user()->name : 'Penghuni' }}
+                        {{ auth()->check() ? auth()->user()->name : 'Pengunjung' }}
                     </div>
 
                     <div class="profile-role">
-                        Member Omah Amah
+                        {{ auth()->check() ? 'Member Omah Amah' : 'Akses Informasi Kos' }}
                     </div>
 
                 </div>
@@ -597,10 +597,12 @@
 
                     <a href="{{ url('/user/chatbot') }}">Chatbot AI</a>
 
-                    <a href="{{ route('user.profile') }}">
-                        <i class="bi bi-person-circle"></i>
-                        Profil Saya
-                    </a>
+                    @auth
+                        <a href="{{ route('user.profile') }}">
+                            <i class="bi bi-person-circle"></i>
+                            Profil Saya
+                        </a>
+                    @endauth
 
                 </div>
 

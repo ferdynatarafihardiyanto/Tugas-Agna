@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Login | Omah Amah</title>
+    <title>{{ ($isAdminLogin ?? false) ? 'Login Admin | Omah Amah' : 'Login | Omah Amah' }}</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -101,8 +101,8 @@
 
     <main class="login-card">
         <div class="form-heading">
-            <h1>Login</h1>
-            <p>Masukan akun administrator atau penghuni untuk melanjutkan</p>
+            <h1>{{ ($isAdminLogin ?? false) ? 'Login Administrator' : 'Login' }}</h1>
+            <p>{{ ($isAdminLogin ?? false) ? 'Masukan akun administrator untuk mengelola Omah Amah' : 'Masukan akun administrator atau penghuni untuk melanjutkan' }}</p>
         </div>
 
         <form id="loginForm" novalidate>
@@ -124,15 +124,19 @@
             </div>
 
             <!-- DROPDOWN ROLE -->
-            <div>
-                <label for="loginRole" class="form-label">Login Sebagai</label>
-                <div class="input-wrap">
-                    <select id="loginRole" class="form-control" style="padding-left: 15px; height: 51px;" required>
-                        <option value="penghuni">Penghuni / Calon Penghuni</option>
-                        <option value="admin">Administrator</option>
-                    </select>
+            @if($isAdminLogin ?? false)
+                <input type="hidden" id="loginRole" value="admin">
+            @else
+                <div>
+                    <label for="loginRole" class="form-label">Login Sebagai</label>
+                    <div class="input-wrap">
+                        <select id="loginRole" class="form-control" style="padding-left: 15px; height: 51px;" required>
+                            <option value="penghuni">Penghuni / Calon Penghuni</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
+            @endif
 
             <div class="form-options">
                 <div class="form-check">
@@ -147,15 +151,23 @@
             
             <div id="loginErrorMessage" class="login-error" hidden></div>
 
-            <!-- TOMBOL DAFTAR AKUN BARU -->
-            <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e9eaf0; text-align: center;">
-                <span style="display: block; margin-bottom: 12px; color: #85869a; font-size: 12px;">Belum punya akun? Daftar sebagai penghuni di sini</span>
-                <!-- Tombol ini memicu Modal -->
-                <button type="button" class="btn-register-account" data-bs-toggle="modal" data-bs-target="#registerModal">
-                    <i class="bi bi-person-plus"></i>
-                    Daftar Akun Penghuni
-                    <i class="bi bi-arrow-right"></i>
-                </button>
+            @if(!($isAdminLogin ?? false))
+                <!-- TOMBOL DAFTAR AKUN BARU -->
+                <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e9eaf0; text-align: center;">
+                    <span style="display: block; margin-bottom: 12px; color: #85869a; font-size: 12px;">Belum punya akun? Daftar sebagai penghuni di sini</span>
+                    <!-- Tombol ini memicu Modal -->
+                    <button type="button" class="btn-register-account" data-bs-toggle="modal" data-bs-target="#registerModal">
+                        <i class="bi bi-person-plus"></i>
+                        Daftar Akun Penghuni
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            @endif
+
+            <div style="margin-top: 18px; text-align: center;">
+                <a href="{{ url('/') }}" style="font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: none;">
+                    <i class="bi bi-arrow-left"></i> Kembali ke Halaman Utama
+                </a>
             </div>
         </form>
     </main>

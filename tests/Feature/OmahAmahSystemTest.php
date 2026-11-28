@@ -53,13 +53,30 @@ class OmahAmahSystemTest extends TestCase
 
     public function test_public_pages_and_guest_auth_redirects(): void
     {
-        $this->get('/')->assertStatus(200);
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('Dashboard Kos')
+            ->assertSee('/user/dashboard', false);
+
+        $this->get('/admin')
+            ->assertStatus(200)
+            ->assertSee('Login Administrator')
+            ->assertSee('id="loginRole" value="admin"', false)
+            ->assertSee('Kembali ke Halaman Utama')
+            ->assertDontSee('Daftar Akun Penghuni');
+
         $this->get('/login')->assertStatus(200);
         $this->get('/reset-password/dummy-token?email=user@example.com')
             ->assertStatus(200)
             ->assertSee('Reset Kata Sandi');
 
-        $protectedRoutes = [
+        foreach (['/user/dashboard', '/user/informasi-kost', '/user/rooms', '/user/chatbot'] as $publicUserUri) {
+            $this->get($publicUserUri)->assertStatus(200);
+        }
+
+        $this->get('/user/profile')->assertRedirect('/login');
+
+        $adminProtectedRoutes = [
             '/dashboard',
             '/rooms',
             '/facilities',
@@ -68,15 +85,10 @@ class OmahAmahSystemTest extends TestCase
             '/chatbot',
             '/questions',
             '/settings',
-            '/user/dashboard',
-            '/user/informasi-kost',
-            '/user/rooms',
-            '/user/chatbot',
-            '/user/profile',
         ];
 
-        foreach ($protectedRoutes as $uri) {
-            $this->get($uri)->assertRedirect('/login');
+        foreach ($adminProtectedRoutes as $uri) {
+            $this->get($uri)->assertRedirect('/admin');
         }
     }
 
@@ -155,8 +167,9 @@ class OmahAmahSystemTest extends TestCase
             'email' => 'super@omahamah.com',
             'role' => 'super_admin',
         ]);
+        $this->actingAs($superAdmin)->get('/admin')->assertRedirect('/dashboard');
         $this->actingAs($superAdmin)->get('/dashboard')->assertStatus(200)->assertSee('Super Admin');
-        $this->post('/logout')->assertRedirect('/');
+        $this->post('/logout')->assertRedirect('/admin');
         $this->assertGuest();
 
         // Admin login via stateful browser flow
@@ -198,17 +211,20 @@ class OmahAmahSystemTest extends TestCase
     public function test_user_pages_render_cleanly_with_correct_links(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $penghuni = $this->createPenghuni();
 
-        $this->actingAs($penghuni);
-
+        // Pengunjung tanpa login dapat mengakses semua halaman informasi user
         $this->get('/user/dashboard')
             ->assertStatus(200)
+            ->assertSee('Beranda')
+            ->assertSee('Masuk Akun')
+            ->assertSee('Pengunjung')
             ->assertSee('/api/profile', false)
             ->assertDontSee('/api/kost-profile', false);
 
         $this->get('/user/informasi-kost')
             ->assertStatus(200)
+            ->assertSee('Beranda')
+            ->assertSee('Masuk Akun')
             ->assertSee('/api/profile', false)
             ->assertDontSee('/api/kost-profile', false);
 
@@ -224,8 +240,18 @@ class OmahAmahSystemTest extends TestCase
 
         $this->get('/user/chatbot')
             ->assertStatus(200)
+            ->assertSee('Beranda')
             ->assertDontSee('href="' . url('/rooms') . '"', false)
             ->assertDontSee('href="' . url('/chatbot') . '"', false);
+
+        // Setelah login sebagai penghuni, halaman profil dan status login tersedia
+        $penghuni = $this->createPenghuni();
+        $this->actingAs($penghuni);
+
+        $this->get('/user/dashboard')
+            ->assertStatus(200)
+            ->assertSee('Keluar')
+            ->assertSee($penghuni->name);
 
         $this->get('/user/profile')
             ->assertStatus(200)
