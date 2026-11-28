@@ -77,44 +77,42 @@
 
 
             <!-- PROFIL PENGHUNI -->
-            <a href="{{ auth()->check() ? route('user.profile') : route('login') }}"
-               class="profile"
-               style="text-decoration:none; color:inherit; cursor:pointer;">
+            @auth
+                <a href="{{ route('user.profile') }}"
+                   class="profile"
+                   style="text-decoration:none; color:inherit; cursor:pointer;">
 
-                @php
-                    $userPhoto = auth()->check() ? auth()->user()->profile_photo_url : null;
-                @endphp
+                    @php
+                        $userPhoto = auth()->user()->profile_photo_url;
+                    @endphp
 
-                @if($userPhoto)
+                    @if($userPhoto)
+                        <img
+                            src="{{ $userPhoto }}"
+                            class="avatar"
+                            alt="Foto Profil"
+                            style="width:45px;height:45px;border-radius:50%;object-fit:cover;"
+                        >
+                    @else
+                        <div class="avatar">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                        </div>
+                    @endif
 
-                    <img
-                        src="{{ $userPhoto }}"
-                        class="avatar"
-                        alt="Foto Profil"
-                        style="width:45px;height:45px;border-radius:50%;object-fit:cover;"
-                    >
-
-                @else
-
-                    <div class="avatar">
-                        {{ auth()->check() ? strtoupper(substr(auth()->user()->name, 0, 1)) : 'P' }}
+                    <div class="profile-details">
+                        <div class="profile-name">{{ auth()->user()->name }}</div>
+                        <div class="profile-role">Member Omah Amah</div>
                     </div>
-
-                @endif
-
-                <div class="profile-details">
-
-                    <div class="profile-name">
-                        {{ auth()->check() ? auth()->user()->name : 'Pengunjung' }}
+                </a>
+            @else
+                <div class="profile">
+                    <div class="avatar">P</div>
+                    <div class="profile-details">
+                        <div class="profile-name">Pengunjung</div>
+                        <div class="profile-role">Akses Informasi Kos</div>
                     </div>
-
-                    <div class="profile-role">
-                        {{ auth()->check() ? 'Member Omah Amah' : 'Akses Informasi Kos' }}
-                    </div>
-
                 </div>
-
-            </a>
+            @endauth
 
         </header>
 

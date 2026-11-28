@@ -17,7 +17,7 @@
 .rooms-eyebrow {
     display: inline-block;
     margin-bottom: 10px;
-    color: #3974ad;
+    color: #426b50;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 1.5px;
@@ -189,7 +189,7 @@
 
 .room-price {
     margin-top: 11px;
-    color: #3974ad;
+    color: #426b50;
     font-size: 12px;
 }
 
@@ -243,9 +243,9 @@
     gap: 10px;
     margin-top: auto;
     padding: 12px 15px;
-    border: 1px solid #1B3D63;
+    border: 1px solid #426b50;
     border-radius: 10px;
-    background: #1B3D63;
+    background: #426b50;
     color: #ffffff;
     font-size: 12px;
     font-weight: 700;
@@ -282,7 +282,7 @@
 
 .room-disclaimer > i {
     margin-top: 2px;
-    color: #3974ad;
+    color: #426b50;
     font-size: 15px;
 }
 
@@ -378,7 +378,7 @@
 .room-facilities-eyebrow {
     display: inline-block;
     margin-bottom: 10px;
-    color: #3974ad;
+    color: #426b50;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 1.5px;
@@ -447,8 +447,8 @@
 }
 
 .icon-shared {
-    background: #eaf2fb;
-    color: #3974ad;
+    background: #edf4ee;
+    color: #426b50;
 }
 
 .icon-extra {
@@ -511,8 +511,8 @@
 
 .room-facility-category:nth-child(2)
 .room-facility-list-icon {
-    background: #f0f5fb;
-    color: #3974ad;
+    background: #edf4ee;
+    color: #426b50;
 }
 
 .room-facility-category:nth-child(3)
@@ -537,7 +537,7 @@
 .room-facilities-note > i {
     flex-shrink: 0;
     margin-top: 2px;
-    color: #3974ad;
+    color: #426b50;
     font-size: 14px;
 }
 
@@ -613,8 +613,8 @@
     margin-bottom: 35px;
     padding: 36px 40px;
     border-radius: 20px;
-    background: linear-gradient(120deg, #eaf2fb 0%, #dceafb 100%);
-    border: 1px solid #d8e6f7;
+    background: linear-gradient(120deg, #edf4ee 0%, #dfece1 100%);
+    border: 1px solid #d5e4d7;
 }
 
 .rooms-ai-cta-content {
@@ -628,7 +628,7 @@
     align-items: center;
     gap: 7px;
     margin-bottom: 12px;
-    color: #3974ad;
+    color: #426b50;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 1.4px;
@@ -636,7 +636,7 @@
 
 .rooms-ai-cta-content h2 {
     margin: 0 0 12px;
-    color: #243b56;
+    color: #1e3025;
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 25px;
     font-weight: 800;
@@ -647,7 +647,7 @@
 .rooms-ai-cta-content p {
     max-width: 590px;
     margin: 0 0 23px;
-    color: #77879a;
+    color: #778078;
     font-size: 13px;
     line-height: 1.9;
 }
@@ -659,17 +659,17 @@
     gap: 10px;
     padding: 12px 19px;
     border-radius: 11px;
-    background: #3974ad;
+    background: #426b50;
     color: #ffffff;
     font-size: 12px;
     font-weight: 700;
     text-decoration: none;
-    box-shadow: 0 5px 12px rgba(57, 116, 173, 0.15);
+    box-shadow: 0 5px 12px rgba(66, 107, 80, 0.15);
     transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .rooms-ai-cta-button:hover {
-    background: #2e6295;
+    background: #2f503a;
     color: #ffffff;
     transform: translateY(-2px);
 }
@@ -693,13 +693,13 @@
     height: 94px;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(57, 116, 173, 0.12);
+    border: 1px solid rgba(66, 107, 80, 0.12);
     border-radius: 28px;
     background: #ffffff;
-    color: #3974ad;
+    color: #426b50;
     font-size: 43px;
     transform: rotate(-7deg);
-    box-shadow: 0 12px 30px rgba(57, 116, 173, 0.1);
+    box-shadow: 0 12px 30px rgba(66, 107, 80, 0.1);
 }
 
 .rooms-ai-cta-sparkle {
@@ -707,7 +707,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #3974ad;
+    color: #426b50;
 }
 
 .sparkle-one {

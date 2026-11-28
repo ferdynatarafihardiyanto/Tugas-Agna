@@ -9,13 +9,6 @@
     <div class="menu-label">MENU UTAMA</div>
 
     <nav class="sidebar-nav">
-        <a href="{{ url('/') }}"
-           class="menu-link sidebar-link {{ request()->is('/') ? 'active' : '' }}"
-           title="Beranda">
-            <i class="bi bi-house menu-icon"></i>
-            <span class="menu-text">Beranda</span>
-        </a>
-
         <a href="{{ route('user.dashboard') }}"
            class="menu-link sidebar-link {{ request()->is('user/dashboard') ? 'active' : '' }}"
            title="Dashboard">
@@ -72,16 +65,16 @@
                 </span>
                 <span class="menu-text">Keluar</span>
             </a>
-        @else
-            <a href="{{ route('login') }}"
-               class="menu-link"
-               title="Masuk Akun">
-                <span class="menu-icon">
-                    <i class="bi bi-box-arrow-in-right"></i>
-                </span>
-                <span class="menu-text">Masuk Akun</span>
-            </a>
         @endauth
 
     </nav>
+
+    <div class="sidebar-footer">
+        <a href="{{ url('/') }}"
+           class="btn-back-home"
+           title="Kembali ke Beranda">
+            <i class="bi bi-arrow-left"></i>
+            <span class="menu-text">Kembali ke Beranda</span>
+        </a>
+    </div>
 </aside>

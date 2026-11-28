@@ -215,34 +215,49 @@ class OmahAmahSystemTest extends TestCase
         // Pengunjung tanpa login dapat mengakses semua halaman informasi user
         $this->get('/user/dashboard')
             ->assertStatus(200)
-            ->assertSee('Beranda')
-            ->assertSee('Masuk Akun')
+            ->assertSee('Kembali ke Beranda')
+            ->assertDontSee('<span class="menu-text">Beranda</span>', false)
+            ->assertDontSee('Masuk Akun')
             ->assertSee('Pengunjung')
             ->assertSee('/api/profile', false)
             ->assertDontSee('/api/kost-profile', false);
 
         $this->get('/user/informasi-kost')
             ->assertStatus(200)
-            ->assertSee('Beranda')
-            ->assertSee('Masuk Akun')
+            ->assertSee('Kembali ke Beranda')
+            ->assertDontSee('<span class="menu-text">Beranda</span>', false)
+            ->assertDontSee('Masuk Akun')
+            ->assertSee('Pengunjung')
             ->assertSee('/api/profile', false)
             ->assertDontSee('/api/kost-profile', false);
 
         $this->get('/user/rooms')
             ->assertStatus(200)
+            ->assertSee('Kembali ke Beranda')
+            ->assertDontSee('<span class="menu-text">Beranda</span>', false)
+            ->assertDontSee('Masuk Akun')
             ->assertSee('/user/rooms/standard')
             ->assertDontSee('href="' . url('/rooms') . '"', false)
             ->assertDontSee('href="' . url('/chatbot') . '"', false);
 
         $this->get('/user/rooms/standard')
             ->assertStatus(200)
+            ->assertSee('Kembali ke Beranda')
+            ->assertDontSee('Masuk Akun')
             ->assertSee('Kamar Standard');
 
         $this->get('/user/chatbot')
             ->assertStatus(200)
-            ->assertSee('Beranda')
+            ->assertSee('Kembali ke Beranda')
+            ->assertDontSee('<span class="menu-text">Beranda</span>', false)
+            ->assertDontSee('Masuk Akun')
+            ->assertSee('Pengunjung')
             ->assertDontSee('href="' . url('/rooms') . '"', false)
             ->assertDontSee('href="' . url('/chatbot') . '"', false);
+
+        $dashboardCss = file_get_contents(public_path('css/user/dashboard.css'));
+        $this->assertStringContainsString('--sidebar-active: #426b50;', $dashboardCss);
+        $this->assertStringNotContainsString('#4A80A8', $dashboardCss);
 
         // Setelah login sebagai penghuni, halaman profil dan status login tersedia
         $penghuni = $this->createPenghuni();
@@ -250,6 +265,7 @@ class OmahAmahSystemTest extends TestCase
 
         $this->get('/user/dashboard')
             ->assertStatus(200)
+            ->assertSee('Kembali ke Beranda')
             ->assertSee('Keluar')
             ->assertSee($penghuni->name);
 

@@ -39,10 +39,10 @@
             </div>
 
             <div class="profile">
-                <div class="avatar">P</div>
+                <div class="avatar">{{ auth()->check() ? strtoupper(substr(auth()->user()->name, 0, 1)) : 'P' }}</div>
                 <div class="profile-details">
-                    <div class="profile-name">Penghuni</div>
-                    <div class="profile-role">Member Omah Amah</div>
+                    <div class="profile-name">{{ auth()->check() ? auth()->user()->name : 'Pengunjung' }}</div>
+                    <div class="profile-role">{{ auth()->check() ? 'Member Omah Amah' : 'Akses Informasi Kos' }}</div>
                 </div>
             </div>
         </header>
