@@ -36,9 +36,9 @@
                 </div>
             </div>
             <div class="profile">
-                <div class="avatar">P</div>
+                <div class="avatar">{{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}</div>
                 <div class="profile-details">
-                    <div class="profile-name">Penghuni</div>
+                    <div class="profile-name">{{ auth()->user()->name ?? 'Penghuni' }}</div>
                     <div class="profile-role">Member Omah Amah</div>
                 </div>
             </div>
@@ -393,7 +393,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             
             // 1. Ambil Profil Kost (Nama, Deskripsi, Alamat, dan Peta)
-            fetch('/api/kost-profile')
+            fetch('/api/profile')
                 .then(res => res.json())
                 .then(res => {
                     if(res.success && res.data) {
@@ -506,11 +506,20 @@
                                 </div>
                             `;
                         });
+
+                        faqList.onclick = function (event) {
+                            const btn = event.target.closest('.faq-question');
+                            if (!btn) return;
+                            const item = btn.closest('.faq-item');
+                            if (!item) return;
+                            const isOpen = item.classList.toggle('active');
+                            btn.setAttribute('aria-expanded', String(isOpen));
+                        };
                     }
                 });
 
             // 5. Ambil Kontak Pengelola & Laundry
-            fetch('/api/kost-profile')
+            fetch('/api/profile')
                 .then(res => res.json())
                 .then(res => {
                     if(res.success && res.data) {

@@ -34,10 +34,10 @@
             </div>
 
             <div class="profile">
-                <div class="avatar">P</div>
+                <div class="avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
                 <div class="profile-details">
-                    <div class="profile-name">Penghuni</div>
-                    <div class="profile-role">Member Omah Amah</div>
+                    <div class="profile-name">{{ auth()->user()->name ?? 'Administrator' }}</div>
+                    <div class="profile-role">{{ auth()->user()?->role === 'super_admin' ? 'Super Admin' : 'Administrator' }}</div>
                 </div>
             </div>
         </header>

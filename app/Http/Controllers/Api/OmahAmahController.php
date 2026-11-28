@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class OmahAmahController extends Controller
@@ -69,9 +70,13 @@ class OmahAmahController extends Controller
             'room_code' => 'required|string|max:20|unique:rooms,room_code',
             'name' => 'required|string|max:100',
             'room_type' => 'required|string|max:40',
+            'description' => 'nullable|string',
+            'room_size' => 'nullable|string|max:50',
             'monthly_price' => 'nullable|numeric|min:0',
             'availability' => 'required|in:tersedia,penuh,perlu_konfirmasi',
             'image_file' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
+            'facilities' => 'nullable|array',
+            'facilities.*' => 'integer|exists:facilities,id',
         ]);
 
         $slug = Str::slug($validated['name']);
@@ -87,7 +92,7 @@ class OmahAmahController extends Controller
 
         if ($request->hasFile('image_file')) {
             $path = $request->file('image_file')->store('rooms', 'public');
-            $imagePath = asset('storage/' . $path);
+            $imagePath = '/storage/' . $path;
         }
 
         $id = DB::table('rooms')->insertGetId([
@@ -95,7 +100,9 @@ class OmahAmahController extends Controller
             'name' => $validated['name'],
             'slug' => $slug,
             'room_type' => $validated['room_type'],
-            'monthly_price' => $validated['monthly_price'],
+            'description' => $validated['description'] ?? null,
+            'room_size' => $validated['room_size'] ?? null,
+            'monthly_price' => $validated['monthly_price'] ?? null,
             'availability' => $validated['availability'],
             'image_url' => $imagePath,
             'is_active' => true,
@@ -103,8 +110,8 @@ class OmahAmahController extends Controller
             'updated_at' => now(),
         ]);
 
-        if ($request->has('facilities') && is_array($request->facilities)) {
-            foreach ($request->facilities as $facilityId) {
+        if (!empty($validated['facilities'])) {
+            foreach (array_unique($validated['facilities']) as $facilityId) {
                 DB::table('room_facility')->insert([
                     'room_id' => $id,
                     'facility_id' => $facilityId,
@@ -144,15 +151,6 @@ class OmahAmahController extends Controller
 
     public function updateRoom(Request $request, $id)
     {
-        $validated = $request->validate([
-            'room_code' => 'required|string|max:20|unique:rooms,room_code,' . $id,
-            'name' => 'required|string|max:100',
-            'room_type' => 'required|string|max:40',
-            'monthly_price' => 'nullable|numeric|min:0',
-            'availability' => 'required|in:tersedia,penuh,perlu_konfirmasi',
-            'image_file' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
-        ]);
-
         $room = DB::table('rooms')->where('id', $id)->first();
 
         if (!$room) {
@@ -162,11 +160,31 @@ class OmahAmahController extends Controller
             ], 404);
         }
 
+        $validated = $request->validate([
+            'room_code' => 'required|string|max:20|unique:rooms,room_code,' . $id,
+            'name' => 'required|string|max:100',
+            'room_type' => 'required|string|max:40',
+            'description' => 'nullable|string',
+            'room_size' => 'nullable|string|max:50',
+            'monthly_price' => 'nullable|numeric|min:0',
+            'availability' => 'required|in:tersedia,penuh,perlu_konfirmasi',
+            'image_file' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
+            'facilities' => 'nullable|array',
+            'facilities.*' => 'integer|exists:facilities,id',
+        ]);
+
         $imagePath = $room->image_url;
 
         if ($request->hasFile('image_file')) {
+            if (!empty($room->image_url) && str_contains($room->image_url, '/storage/')) {
+                $relative = Str::after($room->image_url, '/storage/');
+                if (Storage::disk('public')->exists($relative)) {
+                    Storage::disk('public')->delete($relative);
+                }
+            }
+
             $path = $request->file('image_file')->store('rooms', 'public');
-            $imagePath = asset('storage/' . $path);
+            $imagePath = '/storage/' . $path;
         }
 
         DB::table('rooms')
@@ -175,11 +193,23 @@ class OmahAmahController extends Controller
                 'room_code' => $validated['room_code'],
                 'name' => $validated['name'],
                 'room_type' => $validated['room_type'],
-                'monthly_price' => $validated['monthly_price'],
+                'description' => array_key_exists('description', $validated) ? $validated['description'] : $room->description,
+                'room_size' => array_key_exists('room_size', $validated) ? $validated['room_size'] : $room->room_size,
+                'monthly_price' => $validated['monthly_price'] ?? null,
                 'availability' => $validated['availability'],
                 'image_url' => $imagePath,
                 'updated_at' => now(),
             ]);
+
+        if ($request->has('facilities') && is_array($request->facilities)) {
+            DB::table('room_facility')->where('room_id', $id)->delete();
+            foreach (array_unique($validated['facilities'] ?? []) as $facilityId) {
+                DB::table('room_facility')->insert([
+                    'room_id' => $id,
+                    'facility_id' => $facilityId,
+                ]);
+            }
+        }
 
         return response()->json([
             'success' => true,
@@ -189,21 +219,29 @@ class OmahAmahController extends Controller
 
     public function destroyRoom($id)
     {
-        DB::table('room_facility')->where('room_id', $id)->delete();
+        $room = DB::table('rooms')->where('id', $id)->first();
 
-        $deleted = DB::table('rooms')->where('id', $id)->delete();
-
-        if ($deleted) {
+        if (!$room) {
             return response()->json([
-                'success' => true,
-                'message' => 'Kamar telah dihapus.'
-            ]);
+                'success' => false,
+                'message' => 'Kamar tidak ditemukan.'
+            ], 404);
         }
 
+        if (!empty($room->image_url) && str_contains($room->image_url, '/storage/')) {
+            $relative = Str::after($room->image_url, '/storage/');
+            if (Storage::disk('public')->exists($relative)) {
+                Storage::disk('public')->delete($relative);
+            }
+        }
+
+        DB::table('room_facility')->where('room_id', $id)->delete();
+        DB::table('rooms')->where('id', $id)->delete();
+
         return response()->json([
-            'success' => false,
-            'message' => 'Gagal menghapus kamar.'
-        ], 500);
+            'success' => true,
+            'message' => 'Kamar telah dihapus.'
+        ]);
     }
 
     // =========================================================
@@ -249,6 +287,15 @@ class OmahAmahController extends Controller
 
     public function updateFacility(Request $request, $id)
     {
+        $facility = DB::table('facilities')->where('id', $id)->first();
+
+        if (!$facility) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Fasilitas tidak ditemukan.'
+            ], 404);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:100|unique:facilities,name,' . $id,
             'category' => 'required|in:kamar,bersama,layanan',
@@ -272,21 +319,22 @@ class OmahAmahController extends Controller
 
     public function destroyFacility($id)
     {
-        DB::table('room_facility')->where('facility_id', $id)->delete();
+        $facility = DB::table('facilities')->where('id', $id)->first();
 
-        $deleted = DB::table('facilities')->where('id', $id)->delete();
-
-        if ($deleted) {
+        if (!$facility) {
             return response()->json([
-                'success' => true,
-                'message' => 'Fasilitas berhasil dihapus.'
-            ]);
+                'success' => false,
+                'message' => 'Fasilitas tidak ditemukan.'
+            ], 404);
         }
 
+        DB::table('room_facility')->where('facility_id', $id)->delete();
+        DB::table('facilities')->where('id', $id)->delete();
+
         return response()->json([
-            'success' => false,
-            'message' => 'Gagal menghapus fasilitas.'
-        ], 500);
+            'success' => true,
+            'message' => 'Fasilitas berhasil dihapus.'
+        ]);
     }
 
     // =========================================================
@@ -316,19 +364,27 @@ class OmahAmahController extends Controller
             'maps_link' => 'nullable|string',
         ]);
 
-        DB::table('kost_profiles')
-            ->where('id', 1)
-            ->update([
-                'name' => $validated['name'],
-                'address' => $validated['address'] ?? null,
-                'description' => $validated['description'] ?? null,
-                'contact_name' => $validated['contact_name'] ?? null,
-                'contact_phone' => $validated['contact_phone'] ?? null,
-                'visit_hours' => $validated['visit_hours'] ?? null,
-                'quiet_hours' => $validated['quiet_hours'] ?? null,
-                'maps_link' => $validated['maps_link'] ?? null,
-                'updated_at' => now(),
-            ]);
+        $existing = DB::table('kost_profiles')->where('id', 1)->first();
+
+        $payload = [
+            'name' => $validated['name'],
+            'address' => array_key_exists('address', $validated) ? $validated['address'] : ($existing->address ?? null),
+            'description' => array_key_exists('description', $validated) ? $validated['description'] : ($existing->description ?? null),
+            'contact_name' => array_key_exists('contact_name', $validated) ? $validated['contact_name'] : ($existing->contact_name ?? null),
+            'contact_phone' => array_key_exists('contact_phone', $validated) ? $validated['contact_phone'] : ($existing->contact_phone ?? null),
+            'visit_hours' => array_key_exists('visit_hours', $validated) ? $validated['visit_hours'] : ($existing->visit_hours ?? null),
+            'quiet_hours' => array_key_exists('quiet_hours', $validated) ? $validated['quiet_hours'] : ($existing->quiet_hours ?? null),
+            'maps_link' => array_key_exists('maps_link', $validated) ? $validated['maps_link'] : ($existing->maps_link ?? null),
+            'updated_at' => now(),
+        ];
+
+        if ($existing) {
+            DB::table('kost_profiles')->where('id', 1)->update($payload);
+        } else {
+            $payload['id'] = 1;
+            $payload['created_at'] = now();
+            DB::table('kost_profiles')->insert($payload);
+        }
 
         return response()->json([
             'success' => true,
@@ -378,11 +434,23 @@ class OmahAmahController extends Controller
         ], 201);
     }
 
-    public function getInquiries()
+    public function getInquiries(Request $request)
     {
-        $inquiries = DB::table('inquiries')
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $query = DB::table('inquiries')->orderBy('created_at', 'desc');
+
+        if ($request->filled('source')) {
+            $query->where('source', $request->query('source'));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->query('status'));
+        }
+
+        if ($request->filled('category')) {
+            $query->where('category', $request->query('category'));
+        }
+
+        $inquiries = $query->get();
 
         return response()->json([
             'success' => true,
@@ -392,6 +460,15 @@ class OmahAmahController extends Controller
 
     public function updateInquiryStatus(Request $request, $id)
     {
+        $inquiry = DB::table('inquiries')->where('id', $id)->first();
+
+        if (!$inquiry) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pertanyaan tidak ditemukan.'
+            ], 404);
+        }
+
         $validated = $request->validate([
             'status' => 'required|in:baru,diproses,selesai',
             'answer' => 'nullable|string'
@@ -436,19 +513,31 @@ class OmahAmahController extends Controller
             'minimum_weight' => 'nullable|numeric|min:0.1',
             'is_active' => 'required|boolean',
             'notes' => 'nullable|string',
+            'contact_name' => 'nullable|string|max:100',
+            'contact_wa' => 'nullable|string|max:30',
         ]);
 
-        DB::table('laundry_services')
-            ->where('id', $id)
-            ->update([
-                'service_name' => $validated['service_name'],
-                'price_per_kg' => $validated['price_per_kg'],
-                'estimated_days' => $validated['estimated_days'],
-                'minimum_weight' => $validated['minimum_weight'] ?? 3.0,
-                'is_active' => $validated['is_active'],
-                'notes' => $validated['notes'] ?? null,
-                'updated_at' => now(),
-            ]);
+        $existing = DB::table('laundry_services')->where('id', $id)->first();
+
+        $payload = [
+            'service_name' => $validated['service_name'],
+            'price_per_kg' => $validated['price_per_kg'] ?? null,
+            'estimated_days' => $validated['estimated_days'] ?? null,
+            'minimum_weight' => $validated['minimum_weight'] ?? 3.0,
+            'is_active' => $validated['is_active'],
+            'notes' => $validated['notes'] ?? null,
+            'contact_name' => array_key_exists('contact_name', $validated) ? $validated['contact_name'] : ($existing->contact_name ?? null),
+            'contact_wa' => array_key_exists('contact_wa', $validated) ? $validated['contact_wa'] : ($existing->contact_wa ?? null),
+            'updated_at' => now(),
+        ];
+
+        if ($existing) {
+            DB::table('laundry_services')->where('id', $id)->update($payload);
+        } else {
+            $payload['id'] = $id;
+            $payload['created_at'] = now();
+            DB::table('laundry_services')->insert($payload);
+        }
 
         return response()->json([
             'success' => true,
@@ -748,8 +837,14 @@ class OmahAmahController extends Controller
         $fotoPath = $profile ? $profile->foto_url : null;
 
         if ($request->hasFile('foto_file')) {
+            if (!empty($profile->foto_url) && str_contains($profile->foto_url, '/storage/')) {
+                $relative = Str::after($profile->foto_url, '/storage/');
+                if (Storage::disk('public')->exists($relative)) {
+                    Storage::disk('public')->delete($relative);
+                }
+            }
             $path = $request->file('foto_file')->store('profiles', 'public');
-            $fotoPath = asset('storage/' . $path);
+            $fotoPath = '/storage/' . $path;
         }
 
         $exists = DB::table('admin_profiles')
@@ -822,67 +917,48 @@ class OmahAmahController extends Controller
         ]);
     }
 
-    // =========================================================
-    // 8. LOGIN ADMIN DAN PENGHUNI
-    // =========================================================
-
-    public function loginAdmin(Request $request)
+    public function updateAdminPassword(Request $request)
     {
-        $validated = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|string',
-            'role' => 'required|string|in:admin,penghuni'
-        ]);
-
-        $user = DB::table('users')
-            ->where('email', $validated['email'])
-            ->first();
+        $user = $request->user();
 
         if (!$user) {
             return response()->json([
                 'success' => false,
-                'message' => 'Email belum terdaftar.'
+                'message' => 'Silakan login terlebih dahulu.'
             ], 401);
         }
 
-        if (!Hash::check($validated['password'], $user->password)) {
+        $validated = $request->validate([
+            'current_password' => 'required|string',
+            'new_password' => 'required|string|min:8|confirmed',
+        ]);
+
+        if (!Hash::check($validated['current_password'], $user->password)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Kata sandi salah.'
-            ], 401);
+                'message' => 'Kata sandi saat ini tidak cocok.'
+            ], 422);
         }
 
-        $dbRole = $user->role ?? 'penghuni';
-        $isAdmin = in_array($dbRole, ['admin', 'super_admin']);
-
-        if ($validated['role'] === 'admin' && !$isAdmin) {
+        if ($validated['new_password'] === $validated['current_password']) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akses ditolak. Akun ini bukan admin.'
-            ], 403);
+                'message' => 'Kata sandi baru harus berbeda dari kata sandi saat ini.'
+            ], 422);
         }
 
-        if ($validated['role'] === 'penghuni' && $isAdmin) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Silakan login menggunakan jalur admin.'
-            ], 403);
-        }
+        $user->forceFill([
+            'password' => Hash::make($validated['new_password']),
+        ])->save();
 
         return response()->json([
             'success' => true,
-            'message' => 'Login berhasil.',
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $dbRole
-            ]
+            'message' => 'Kata sandi berhasil diperbarui.'
         ]);
     }
 
     // =========================================================
-    // 9. REGISTER PENGHUNI
+    // 8. REGISTER PENGHUNI
     // =========================================================
 
     public function registerUser(Request $request)

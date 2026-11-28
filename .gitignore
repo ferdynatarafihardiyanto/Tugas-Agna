@@ -5,8 +5,11 @@
 /storage/*.key
 /vendor
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
+*.sql
+*.sqlite
+*.sqlite3
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml

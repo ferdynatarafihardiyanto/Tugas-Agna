@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/rooms.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/room.css') }}">
 </head>
 <body>
      @include('partials.sidebar')
@@ -32,10 +32,10 @@
             </div>
 
             <div class="profile">
-                <div class="avatar">P</div>
+                <div class="avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
                 <div class="profile-details">
-                    <div class="profile-name">Penghuni</div>
-                    <div class="profile-role">Member Omah Amah</div>
+                    <div class="profile-name">{{ auth()->user()->name ?? 'Administrator' }}</div>
+                    <div class="profile-role">{{ auth()->user()?->role === 'super_admin' ? 'Super Admin' : 'Administrator' }}</div>
                 </div>
             </div>
         </header>

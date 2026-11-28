@@ -552,8 +552,8 @@
 @php
     $user = auth()->user();
     $initial = strtoupper(substr($user->name ?? 'U', 0, 1));
-    // Cek foto dari kolom 'photo' atau 'profile_photo'
-    $userPhoto = $user->photo ?? $user->profile_photo ?? null;
+    // Cek foto dari kolom 'profile_photo' atau fallback 'photo'
+    $userPhoto = $user->profile_photo ?? $user->photo ?? null;
 @endphp
 
 <!-- ===========================

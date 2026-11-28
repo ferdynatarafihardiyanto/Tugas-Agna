@@ -64,9 +64,12 @@
                 <span class="menu-text">Pengaturan</span>
             </a>
 
-            <a href="{{ url('/welcome') }}" class="menu-link" title="Keluar" id="logoutBtn">
-    <span class="menu-icon">↪</span>
-    <span class="menu-text">Keluar</span>
-</a>
+            <form id="admin-logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                @csrf
+            </form>
+            <a href="#" class="menu-link" title="Keluar" id="logoutBtn" onclick="event.preventDefault(); document.getElementById('admin-logout-form').submit();">
+                <span class="menu-icon">↪</span>
+                <span class="menu-text">Keluar</span>
+            </a>
         </nav>
     </aside>

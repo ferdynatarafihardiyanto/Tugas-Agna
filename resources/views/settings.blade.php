@@ -34,10 +34,10 @@
             </div>
 
             <div class="profile">
-                <div class="avatar">P</div>
+                <div class="avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
                 <div class="profile-details">
-                    <div class="profile-name">Penghuni</div>
-                    <div class="profile-role">Member Omah Amah</div>
+                    <div class="profile-name">{{ auth()->user()->name ?? 'Administrator' }}</div>
+                    <div class="profile-role">{{ auth()->user()?->role === 'super_admin' ? 'Super Admin' : 'Administrator' }}</div>
                 </div>
             </div>
         </header>
@@ -165,7 +165,7 @@
 
                     <form id="securityForm" class="admin-profile-form">
                         <div class="admin-profile-field">
-                            <label for="currentPassword">Email</label>
+                            <label for="currentPassword">Kata Sandi Saat Ini</label>
                             <div class="settings-password-field">
                                 <input type="password" id="currentPassword" name="current_password" class="admin-profile-input" placeholder="Masukkan kata sandi saat ini" required>
                                 <button type="button" class="toggle-password" data-target="currentPassword"><i class="bi bi-eye"></i></button>
@@ -352,7 +352,7 @@
                 .catch(err => console.error("Gagal memuat notifikasi:", err));
 
             // Ambil Informasi Kost
-            fetch('/api/kost-profile')
+            fetch('/api/profile')
                 .then(res => res.json())
                 .then(res => {
                     if(res.success && res.data) {
@@ -469,7 +469,59 @@
 
 
             // ==========================================
-            // 5. SIMPAN FORM INFORMASI KOST
+            // 5. SIMPAN FORM KEAMANAN (UBAH KATA SANDI)
+            // ==========================================
+            document.getElementById('securityForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const msg = document.getElementById('securityMessage');
+                const currentPassword = document.getElementById('currentPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                msg.hidden = false;
+
+                if (newPassword !== confirmPassword) {
+                    msg.textContent = 'Konfirmasi kata sandi baru tidak cocok.';
+                    msg.style.color = '#c33b3b';
+                    return;
+                }
+
+                msg.textContent = 'Menyimpan...';
+                msg.style.color = '';
+
+                fetch('/api/admin/password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        current_password: currentPassword,
+                        new_password: newPassword,
+                        new_password_confirmation: confirmPassword
+                    })
+                })
+                .then(async response => {
+                    const res = await response.json();
+                    msg.textContent = res.message || (response.ok ? 'Kata sandi berhasil diperbarui.' : 'Gagal memperbarui kata sandi.');
+                    if (response.ok && res.success) {
+                        msg.style.color = '#218653';
+                        this.reset();
+                        document.getElementById('passwordMatchText').textContent = '';
+                    } else {
+                        msg.style.color = '#c33b3b';
+                    }
+                })
+                .catch(() => {
+                    msg.textContent = 'Terjadi kesalahan sistem.';
+                    msg.style.color = '#c33b3b';
+                });
+            });
+
+
+            // ==========================================
+            // 6. SIMPAN FORM INFORMASI KOST
             // ==========================================
             document.getElementById('kostForm').addEventListener('submit', function(e) {
                 e.preventDefault();
@@ -477,7 +529,7 @@
                 msg.hidden = false;
                 msg.textContent = 'Menyimpan...';
 
-                fetch('/api/kost-profile', {
+                fetch('/api/profile', {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json',
@@ -491,13 +543,13 @@
                         contact_phone: document.getElementById('kostPhone').value
                     })
                 })
-                .then(res => res.json())
-                .then(res => {
-                    if(res.success) {
+                .then(async response => {
+                    const res = await response.json();
+                    if(response.ok && res.success) {
                         msg.textContent = res.message;
                         msg.style.color = '#218653';
                     } else {
-                        msg.textContent = 'Gagal menyimpan.';
+                        msg.textContent = res.message || 'Gagal menyimpan.';
                         msg.style.color = '#c33b3b';
                     }
                 })

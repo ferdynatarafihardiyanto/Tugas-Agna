@@ -360,8 +360,8 @@
 
             <a href="{{ url('/user/dashboard') }}">Dashboard</a>
             <a href="{{ route('user.inform') }}">Informasi Kost</a>
-            <a href="{{ url('/rooms') }}">Kamar &amp; Fasilitas</a>
-            <a href="{{ url('/chatbot') }}">Chatbot AI</a>
+            <a href="{{ url('/user/rooms') }}">Kamar &amp; Fasilitas</a>
+            <a href="{{ url('/user/chatbot') }}">Chatbot AI</a>
         </div>
 
     </div>

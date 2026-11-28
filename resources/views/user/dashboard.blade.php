@@ -81,10 +81,14 @@
                class="profile"
                style="text-decoration:none; color:inherit; cursor:pointer;">
 
-                @if(auth()->check() && auth()->user()->photo)
+                @php
+                    $userPhoto = auth()->check() ? (auth()->user()->profile_photo ?? auth()->user()->photo) : null;
+                @endphp
+
+                @if($userPhoto)
 
                     <img
-                        src="{{ asset('storage/' . auth()->user()->photo) }}"
+                        src="{{ asset('storage/' . $userPhoto) }}"
                         class="avatar"
                         alt="Foto Profil"
                         style="width:45px;height:45px;border-radius:50%;object-fit:cover;"
@@ -656,7 +660,7 @@
             // 1. DATA PROFIL KOST (dari tabel kost_profiles)
             // =========================================================
 
-            fetch('/api/kost-profile', {
+            fetch('/api/profile', {
                 headers: { 'Accept': 'application/json' }
             })
                 .then(res => res.json())

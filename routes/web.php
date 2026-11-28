@@ -45,41 +45,43 @@ Route::post('/api/logout', [AuthController::class, 'logout']);
 
 /*
 |--------------------------------------------------------------------------
-| ROUTE ADMIN
+| ROUTE ADMIN (DIPROTEKSI AUTH + ROLE ADMIN)
 |--------------------------------------------------------------------------
 */
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-});
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
 
-Route::get('/rooms', function () {
-    return view('rooms');
-});
+    Route::get('/rooms', function () {
+        return view('rooms');
+    })->name('admin.rooms');
 
-Route::get('/facilities', function () {
-    return view('facilities');
-});
+    Route::get('/facilities', function () {
+        return view('facilities');
+    })->name('admin.facilities');
 
-Route::get('/information', function () {
-    return view('information');
-});
+    Route::get('/information', function () {
+        return view('information');
+    })->name('admin.information');
 
-Route::get('/laundry', function () {
-    return view('laundry');
-});
+    Route::get('/laundry', function () {
+        return view('laundry');
+    })->name('admin.laundry');
 
-Route::get('/chatbot', function () {
-    return view('chatbot');
-});
+    Route::get('/chatbot', function () {
+        return view('chatbot');
+    })->name('admin.chatbot');
 
-Route::get('/questions', function () {
-    return view('questions');
-});
+    Route::get('/questions', function () {
+        return view('questions');
+    })->name('admin.questions');
 
-Route::get('/settings', function () {
-    return view('settings');
-})->name('settings');
+    Route::get('/settings', function () {
+        return view('settings');
+    })->name('settings');
+});
 
 
 /*

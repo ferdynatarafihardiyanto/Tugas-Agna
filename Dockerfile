@@ -10,13 +10,13 @@ COPY . .
 RUN npm run build
 
 
-FROM php:8.2-apache
+FROM php:8.3-apache
 
 RUN apt-get update && apt-get install -y \
     git unzip libpq-dev libzip-dev libpng-dev \
     libonig-dev \
     && docker-php-ext-install \
-    pdo pdo_pgsql mbstring bcmath exif pcntl gd zip \
+    pdo pdo_pgsql pdo_mysql mbstring bcmath exif pcntl gd zip \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -39,6 +39,8 @@ RUN sed -ri 's!/var/www/html!/var/www/html/public!g' \
     /etc/apache2/sites-available/000-default.conf \
     && sed -ri '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' \
     /etc/apache2/apache2.conf
+
+RUN php artisan storage:link || true
 
 RUN chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache

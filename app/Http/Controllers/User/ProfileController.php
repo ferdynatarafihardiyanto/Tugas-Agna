@@ -51,12 +51,14 @@ class ProfileController extends Controller
 
         // 3. Handle Upload Foto
         if ($request->hasFile('profile_photo')) {
-            $oldPhoto = $user->photo ?? $user->profile_photo;
-            if (!empty($oldPhoto) && Storage::disk('public')->exists($oldPhoto)) {
-                Storage::disk('public')->delete($oldPhoto);
+            foreach (array_unique(array_filter([$user->profile_photo, $user->photo])) as $oldPhoto) {
+                if (Storage::disk('public')->exists($oldPhoto)) {
+                    Storage::disk('public')->delete($oldPhoto);
+                }
             }
-            // Simpan ke kolom 'profile_photo' sesuai database
-            $data['profile_photo'] = $request->file('profile_photo')->store('profile', 'public');
+            $storedPath = $request->file('profile_photo')->store('profile', 'public');
+            $data['profile_photo'] = $storedPath;
+            $data['photo'] = $storedPath;
         }
 
         // 4. Simpan ke database
@@ -79,13 +81,17 @@ class ProfileController extends Controller
             'photo' => 'required|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        $oldPhoto = $user->photo ?? $user->profile_photo;
-        if (!empty($oldPhoto) && Storage::disk('public')->exists($oldPhoto)) {
-            Storage::disk('public')->delete($oldPhoto);
+        foreach (array_unique(array_filter([$user->profile_photo, $user->photo])) as $oldPhoto) {
+            if (Storage::disk('public')->exists($oldPhoto)) {
+                Storage::disk('public')->delete($oldPhoto);
+            }
         }
 
         $path = $request->file('photo')->store('profile', 'public');
-        $user->update(['profile_photo' => $path]);
+        $user->update([
+            'profile_photo' => $path,
+            'photo' => $path,
+        ]);
 
         return redirect()
             ->route('user.profile')
