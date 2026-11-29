@@ -12,10 +12,10 @@
 
     <style>
         :root {
-            --primary: #426b50;
-            --primary-dark: #2f503a;
-            --text: #24352a;
-            --muted: #7b847c;
+            --primary: #1b3d63;
+            --primary-dark: #2e6295;
+            --text: #1e293b;
+            --muted: #64748b;
         }
 
         * { box-sizing: border-box; }
@@ -29,7 +29,7 @@
             padding: 24px;
             font-family: 'DM Sans', sans-serif;
             color: var(--text);
-            background-color:#F6FAFD;
+            background-color: #f6fafd;
         }
 
         .login-card {
@@ -44,15 +44,15 @@
 
         .form-label { margin-bottom: 9px; font-size: 13px; font-weight: 700; }
         .input-wrap { position: relative; margin-bottom: 21px; }
-        .input-icon { position: absolute; top: 50%; left: 15px; transform: translateY(-50%); color: #899489; font-size: 16px; pointer-events: none; }
-        .form-control { height: 51px; padding: 12px 15px 12px 44px; border: 1px solid #e3e7df; border-radius: 11px; background: #fcfcfa; font-size: 13px; }
-        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(66, 107, 80, 0.10); background: #fff; }
+        .input-icon { position: absolute; top: 50%; left: 15px; transform: translateY(-50%); color: #748598; font-size: 16px; pointer-events: none; }
+        .form-control { height: 51px; padding: 12px 15px 12px 44px; border: 1px solid #dce5ef; border-radius: 11px; background: #fbfcfe; font-size: 13px; }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(27, 61, 99, 0.10); background: #fff; }
         .password-input { padding-right: 75px; }
         .password-toggle { position: absolute; top: 50%; right: 13px; transform: translateY(-50%); padding: 5px; border: none; background: transparent; color: var(--primary); font-size: 12px; font-weight: 700; cursor: pointer; }
         .form-options { display: flex; justify-content: space-between; align-items: center; margin: -1px 0 25px; font-size: 12px; }
         .form-check-input:checked { background-color: var(--primary); border-color: var(--primary); }
         .forgot-link { color: var(--primary); font-weight: 700; text-decoration: none; }
-        .btn-login { width: 100%; height: 51px; border: none; border-radius: 11px; background-color:#1B3D63; color: white; font-size: 14px; font-weight: 700; transition: 0.2s ease; }
+        .btn-login { width: 100%; height: 51px; border: none; border-radius: 11px; background-color: #1B3D63; color: white; font-size: 14px; font-weight: 700; transition: 0.2s ease; }
         .btn-login:hover { background: var(--primary-dark); transform: translateY(-1px); }
         
         .btn-register-account {
@@ -62,19 +62,19 @@
             gap: 9px;
             width: 100%;
             padding: 12px 16px;
-            border: 1px solid #dce7df;
+            border: 1px solid #d4e0ed;
             border-radius: 10px;
-            background: #f5f9f6;
-            color: #426b50;
+            background: #eaf2fb;
+            color: #1b3d63;
             font-size: 13px;
             font-weight: 700;
             text-decoration: none;
             transition: background .2s ease, border-color .2s ease;
         }
         .btn-register-account:hover {
-            background: #eaf3ed;
-            border-color: #b9d2c0;
-            color: #31543d;
+            background: #dce8f5;
+            border-color: #b8cde3;
+            color: #1b3d63;
         }
 
         /* Style untuk modal register */
@@ -90,7 +90,7 @@
         .modal-body .mb-3 { margin-bottom: 15px !important; }
         .modal-body .form-control { padding: 8px 12px; border-color: #d0d5dd; }
         .btn-register-submit { background-color: #1B3D63; border: none; font-weight: 600; font-size: 13px; padding: 8px 18px; border-radius: 8px; transition: 0.2s; }
-        .btn-register-submit:hover { background-color: #2f503a; }
+        .btn-register-submit:hover { background-color: #2e6295; }
         .login-error { color: #c33b3b; font-size: 12px; margin-top: 10px; text-align: center; }
         .toggle-password-modal { background: none; border: none; color: #667085; cursor: pointer; padding: 0 10px; }
         .toggle-password-modal:hover { color: #1B3D63; }

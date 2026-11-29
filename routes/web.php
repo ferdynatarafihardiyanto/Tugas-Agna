@@ -20,7 +20,7 @@ Route::get('/', function (PublicCatalogService $catalog) {
 
 /*
 |--------------------------------------------------------------------------
-| ROUTE LOGIN PENGHUNI & LOGIN ADMIN (/admin)
+| ROUTE LOGIN TERPADU (ADMIN & PENGHUNI)
 |--------------------------------------------------------------------------
 */
 
@@ -41,7 +41,7 @@ Route::get('/admin', function () {
         return redirect()->route('dashboard');
     }
 
-    return view('welcome', ['isAdminLogin' => true]);
+    return redirect()->route('login');
 })->name('admin.login');
 
 
@@ -99,57 +99,52 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| ROUTE USER (PENGHUNI) — AKSES LANGSUNG TANPA LOGIN DARI LANDING PAGE
+| ROUTE USER (PENGHUNI) — WAJIB LOGIN SEPERTI ADMIN
 |--------------------------------------------------------------------------
 */
 
 Route::prefix('user')
     ->name('user.')
+    ->middleware(['auth'])
     ->group(function () {
-        // Dashboard User (tanpa login, ter-cache + preload agar cepat)
+        // Dashboard User (ter-cache + preload agar cepat)
         Route::get('/dashboard', function (PublicCatalogService $catalog) {
             return view('user.dashboard', [
                 'initialCatalog' => $catalog->getUserDashboardPayload(),
             ]);
         })->name('dashboard');
 
-        // Informasi Kost (tanpa login, ter-cache + preload agar cepat)
+        // Informasi Kost (ter-cache + preload agar cepat)
         Route::get('/informasi-kost', function (PublicCatalogService $catalog) {
             return view('user.inform', [
                 'initialCatalog' => $catalog->getUserInformationPayload(),
             ]);
         })->name('inform');
 
-        // Kamar dan Fasilitas — DINAMIS dari database (tanpa login)
+        // Kamar dan Fasilitas — DINAMIS dari database
         Route::get('/rooms', [RoomController::class, 'index'])
             ->name('rooms');
 
-        // Detail kamar — dinamis berdasarkan slug (tanpa login)
+        // Detail kamar — dinamis berdasarkan slug
         Route::get('/rooms/{slug}', [RoomController::class, 'show'])
             ->name('rooms.show');
 
-        // Chatbot AI (tanpa login)
+        // Chatbot AI
         Route::view('/chatbot', 'user.chatbot')
             ->name('chatbot');
 
-        /*
-        |------------------------------------------------------------------
-        | PROFIL USER — TETAP BUTUH LOGIN
-        |------------------------------------------------------------------
-        */
-        Route::middleware(['auth'])->group(function () {
-            Route::get('/profile', [ProfileController::class, 'index'])
-                ->name('profile');
+        // Profil User
+        Route::get('/profile', [ProfileController::class, 'index'])
+            ->name('profile');
 
-            Route::patch('/profile', [ProfileController::class, 'update'])
-                ->name('profile.update');
+        Route::patch('/profile', [ProfileController::class, 'update'])
+            ->name('profile.update');
 
-            Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
-                ->name('profile.photo');
+        Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
+            ->name('profile.photo');
 
-            Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
-                ->name('profile.password');
-        });
+        Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
+            ->name('profile.password');
     });
 
 
@@ -160,14 +155,12 @@ Route::prefix('user')
 */
 
 Route::post('/logout', function () {
-    $wasAdmin = in_array(Auth::user()?->role, ['admin', 'super_admin'], true);
-
     Auth::logout();
 
     request()->session()->invalidate();
     request()->session()->regenerateToken();
 
-    return redirect($wasAdmin ? route('admin.login') : '/')
+    return redirect('/')
         ->with('success', 'Berhasil logout.');
 })->middleware('auth')->name('logout');
 

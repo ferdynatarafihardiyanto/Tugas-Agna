@@ -22,7 +22,7 @@ class EnsureUserIsAdmin
                 ], 401);
             }
 
-            return redirect()->route('admin.login');
+            return redirect()->route('login');
         }
 
         if (!in_array($user->role, ['admin', 'super_admin'], true)) {

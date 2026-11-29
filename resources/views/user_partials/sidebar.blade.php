@@ -41,40 +41,29 @@
             <span class="menu-text">Chatbot</span>
         </a>
 
-        @auth
-            <!-- MENU PROFIL SAYA -->
-            <a href="{{ route('user.profile') }}"
-               class="menu-link {{ request()->routeIs('user.profile*') ? 'active' : '' }}"
-               title="Profil Saya">
-                <span class="menu-icon">
-                    <i class="bi bi-person"></i>
-                </span>
-                <span class="menu-text">Profil Saya</span>
-            </a>
+        <!-- MENU PROFIL SAYA -->
+        <a href="{{ route('user.profile') }}"
+           class="menu-link {{ request()->routeIs('user.profile*') ? 'active' : '' }}"
+           title="Profil Saya">
+            <span class="menu-icon">
+                <i class="bi bi-person"></i>
+            </span>
+            <span class="menu-text">Profil Saya</span>
+        </a>
 
-            <!-- MENU KELUAR (LOGOUT) -->
-            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-                @csrf
-            </form>
-            <a href="#"
-               class="menu-link"
-               onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
-               title="Keluar">
-                <span class="menu-icon">
-                    <i class="bi bi-box-arrow-right"></i>
-                </span>
-                <span class="menu-text">Keluar</span>
-            </a>
-        @endauth
+        <!-- MENU KELUAR (LOGOUT) -->
+        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+            @csrf
+        </form>
+        <a href="#"
+           class="menu-link"
+           onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+           title="Keluar">
+            <span class="menu-icon">
+                <i class="bi bi-box-arrow-right"></i>
+            </span>
+            <span class="menu-text">Keluar</span>
+        </a>
 
     </nav>
-
-    <div class="sidebar-footer">
-        <a href="{{ url('/') }}"
-           class="btn-back-home"
-           title="Kembali ke Beranda">
-            <i class="bi bi-arrow-left"></i>
-            <span class="menu-text">Kembali ke Beranda</span>
-        </a>
-    </div>
 </aside>

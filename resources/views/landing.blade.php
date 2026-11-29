@@ -670,8 +670,8 @@
                 <li class="nav-item"><a class="nav-link" href="#kamar">Pilihan Kamar</a></li>
                 <li class="nav-item"><a class="nav-link" href="#lokasi">Lokasi</a></li>
                 <li class="nav-item ms-lg-3 mt-3 mt-lg-0">
-                    <a href="{{ route('user.dashboard') }}" class="btn-main">
-                        Dashboard Kos <i class="bi bi-arrow-right"></i>
+                    <a href="{{ route('login') }}" class="btn-main">
+                        Masuk Akun <i class="bi bi-arrow-right"></i>
                     </a>
                 </li>
             </ul>
@@ -703,13 +703,13 @@
                     </p>
 
                     <div class="d-flex flex-wrap gap-3">
-                        <a href="#kamar" class="btn-main">
+                        <a href="{{ route('login') }}" class="btn-main">
                             Lihat Pilihan Kamar
                             <i class="bi bi-arrow-right"></i>
                         </a>
 
-                        <a href="#tentang" class="btn-outline-main">
-                            Kenali Omah Amah
+                        <a href="{{ route('login') }}" class="btn-outline-main">
+                            Masuk Akun
                         </a>
                     </div>
                 </div>
@@ -987,7 +987,7 @@
         </div>
 
         <div class="text-center mt-5">
-            <a href="{{ route('user.dashboard') }}" class="btn-main">
+            <a href="{{ route('login') }}" class="btn-main">
                 Lihat Informasi Kamar
                 <i class="bi bi-arrow-right"></i>
             </a>
@@ -1022,8 +1022,8 @@
                             Minimal {{ rtrim(rtrim(number_format((float) ($laundry->minimum_weight ?? 3), 1, '.', ''), '0'), '.') }} kg · Estimasi pengerjaan {{ $laundry->estimated_days ?? 3 }} hari
                         </p>
 
-                        <a href="{{ route('user.dashboard') }}" class="btn btn-light rounded-3 px-4 py-3 fw-bold" style="font-size:13px; color:#1b3d63;">
-                            Lihat Informasi Layanan
+                        <a href="{{ route('login') }}" class="btn btn-light rounded-3 px-4 py-3 fw-bold" style="font-size:13px; color:#1b3d63;">
+                            Masuk untuk Informasi Layanan
                             <i class="bi bi-arrow-right ms-2"></i>
                         </a>
                     </div>
@@ -1119,12 +1119,12 @@
             <h2>Ingin Mengetahui Informasi Lebih Lanjut?</h2>
 
             <p>
-                Masuk ke dashboard pengguna {{ $kostProfile->name ?? 'Omah Amah' }} untuk melihat informasi kamar,
-                fasilitas, layanan, dan fitur lainnya tanpa perlu login.
+                Masuk ke website {{ $kostProfile->name ?? 'Omah Amah' }} untuk melihat informasi kamar,
+                fasilitas, layanan, dan fitur lainnya.
             </p>
 
-            <a href="{{ route('user.dashboard') }}" class="btn-main">
-                Buka Dashboard Kos
+            <a href="{{ route('login') }}" class="btn-main">
+                Masuk ke Website
                 <i class="bi bi-arrow-right"></i>
             </a>
         </div>
