@@ -102,7 +102,7 @@
     <main class="login-card">
         <div class="form-heading">
             <h1>{{ ($isAdminLogin ?? false) ? 'Login Administrator' : 'Login' }}</h1>
-            <p>{{ ($isAdminLogin ?? false) ? 'Masukan akun administrator untuk mengelola Omah Amah' : 'Masukan akun administrator atau penghuni untuk melanjutkan' }}</p>
+            <p>{{ ($isAdminLogin ?? false) ? 'Masukan akun administrator untuk mengelola Omah Amah' : 'Masukan akun pengunjung, penghuni kost, atau administrator untuk melanjutkan' }}</p>
         </div>
 
         <form id="loginForm" novalidate>
@@ -131,7 +131,8 @@
                     <label for="loginRole" class="form-label">Login Sebagai</label>
                     <div class="input-wrap">
                         <select id="loginRole" class="form-control" style="padding-left: 15px; height: 51px;" required>
-                            <option value="penghuni">Penghuni / Calon Penghuni</option>
+                            <option value="penghuni">Penghuni Kost</option>
+                            <option value="pengunjung">Pengunjung / Calon Penghuni</option>
                             <option value="admin">Administrator</option>
                         </select>
                     </div>
@@ -191,6 +192,14 @@
                 
                 <div class="modal-body">
                     <form id="registerForm">
+                        <div class="mb-3">
+                            <label for="regRole" class="form-label">Daftar Sebagai</label>
+                            <select class="form-control" id="regRole" required style="padding-left: 12px;">
+                                <option value="pengunjung">Pengunjung / Calon Penghuni</option>
+                                <option value="penghuni">Penghuni Kost</option>
+                            </select>
+                        </div>
+
                         <div class="mb-3">
                             <label for="regName" class="form-label">Nama Lengkap</label>
                             <input type="text" class="form-control" id="regName" placeholder="Contoh: Budi Santoso" required>
@@ -316,6 +325,8 @@
                 // Redirect Otomatis Sesuai Role
                 if (res.user.role === 'admin' || res.user.role === 'super_admin') {
                     window.location.href = '/dashboard';
+                } else if (res.user.role === 'pengunjung') {
+                    window.location.href = '/pengunjung/dashboard';
                 } else {
                     window.location.href = '/user/dashboard';
                 }
@@ -374,6 +385,7 @@
         const msg = document.getElementById('registerMessage');
         const originalBtnText = btn.innerHTML;
 
+        const role = document.getElementById('regRole') ? document.getElementById('regRole').value : 'penghuni';
         const name = document.getElementById('regName').value;
         const email = document.getElementById('regEmail').value;
         const confirmEmail = document.getElementById('regConfirmEmail').value;
@@ -409,7 +421,7 @@
         fetch('/api/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
-            body: JSON.stringify({ name: name, email: email, password: password })
+            body: JSON.stringify({ name: name, email: email, password: password, role: role })
         })
         .then(res => res.json())
         .then(res => {
@@ -418,6 +430,8 @@
                 const modal = bootstrap.Modal.getInstance(document.getElementById('registerModal'));
                 modal.hide();
                 document.getElementById('email').value = email;
+                const loginRoleSelect = document.getElementById('loginRole');
+                if (loginRoleSelect && role) loginRoleSelect.value = role;
                 document.getElementById('password').focus();
             } else {
                 msg.textContent = res.message || 'Pendaftaran gagal.';

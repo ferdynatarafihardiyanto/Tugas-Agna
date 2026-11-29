@@ -31,17 +31,24 @@ class AuthController extends Controller
         }
 
         // Cek role
-        if ($request->role === 'admin' && !in_array($user->role, ['admin', 'super_admin'])) {
+        if ($request->role === 'admin' && !in_array($user->role, ['admin', 'super_admin'], true)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Akun ini bukan administrator.',
             ], 403);
         }
 
-        if ($request->role === 'penghuni' && in_array($user->role, ['admin', 'super_admin'])) {
+        if ($request->role === 'penghuni' && !in_array($user->role, ['penghuni', 'user'], true)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akun ini bukan penghuni.',
+                'message' => 'Akun ini bukan penghuni kos.',
+            ], 403);
+        }
+
+        if ($request->role === 'pengunjung' && $user->role !== 'pengunjung') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun ini bukan akun pengunjung.',
             ], 403);
         }
 

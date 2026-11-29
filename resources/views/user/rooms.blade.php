@@ -14,6 +14,10 @@
 </head>
 <body>
 
+    @php
+        $routeGroup = (auth()->user()?->role === 'pengunjung') ? 'visitor' : 'user';
+    @endphp
+
     @include('user_partials.sidebar')
 
     <main class="main-content">
@@ -157,7 +161,7 @@
                                     @endforelse
                                 </div>
 
-                                <a href="{{ route('user.rooms.show', $room->slug) }}"
+                                <a href="{{ route($routeGroup . '.rooms.show', $room->slug) }}"
                                    class="room-detail-button">
                                     Lihat Detail
                                     <i class="bi bi-arrow-right"></i>
@@ -313,7 +317,7 @@
             kamar yang sesuai dengan kebutuhan.
         </p>
 
-        <a href="{{ url('/user/chatbot') }}" class="rooms-ai-cta-button">
+        <a href="{{ route($routeGroup . '.chatbot') }}" class="rooms-ai-cta-button">
             <i class="bi bi-robot"></i>
             Tanya Amah AI
             <i class="bi bi-arrow-right"></i>
@@ -340,7 +344,7 @@
 
         <!-- Identitas dan Deskripsi -->
         <div class="footer-brand">
-            <a href="{{ url('/user/dashboard') }}" class="footer-brand-logo">
+            <a href="{{ route($routeGroup . '.dashboard') }}" class="footer-brand-logo">
                 <span class="footer-brand-icon">
                     <i class="bi bi-house-heart-fill"></i>
                 </span>
@@ -358,10 +362,10 @@
         <div class="footer-navigation">
             <h4>Navigasi</h4>
 
-            <a href="{{ url('/user/dashboard') }}">Dashboard</a>
-            <a href="{{ route('user.inform') }}">Informasi Kost</a>
-            <a href="{{ url('/user/rooms') }}">Kamar &amp; Fasilitas</a>
-            <a href="{{ url('/user/chatbot') }}">Chatbot AI</a>
+            <a href="{{ route($routeGroup . '.dashboard') }}">Dashboard</a>
+            <a href="{{ route($routeGroup . '.inform') }}">Informasi Kost</a>
+            <a href="{{ route($routeGroup . '.rooms') }}">Kamar &amp; Fasilitas</a>
+            <a href="{{ route($routeGroup . '.chatbot') }}">Chatbot AI</a>
         </div>
 
     </div>

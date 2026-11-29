@@ -973,13 +973,16 @@ class OmahAmahController extends Controller
             'name' => 'required|string|max:100',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
+            'role' => 'nullable|in:penghuni,pengunjung',
         ]);
+
+        $role = $validated['role'] ?? 'penghuni';
 
         $id = DB::table('users')->insertGetId([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => 'penghuni',
+            'role' => $role,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -987,7 +990,7 @@ class OmahAmahController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Akun berhasil dibuat. Silakan masuk.',
-            'data' => ['id' => $id]
+            'data' => ['id' => $id, 'role' => $role]
         ], 201);
     }
 

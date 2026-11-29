@@ -139,12 +139,17 @@ class PublicCatalogService
     }
 
     /**
-     * Ambil profil kost utama.
+     * Ambil profil kost utama (tanpa kredensial Wi-Fi internal penghuni).
      */
     public function getKostProfile(): ?object
     {
         return Cache::remember(self::KEY_PROFILE, self::TTL_SECONDS, function () {
-            return DB::table('kost_profiles')->first();
+            $profile = DB::table('kost_profiles')->first();
+            if ($profile) {
+                unset($profile->wifi_name, $profile->wifi_password);
+            }
+
+            return $profile;
         });
     }
 

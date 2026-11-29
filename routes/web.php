@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Api\ResidentController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\RoomController;
 use App\Http\Controllers\Auth\AuthController;
@@ -26,8 +28,14 @@ Route::get('/', function (PublicCatalogService $catalog) {
 
 Route::get('/login', function () {
     if (Auth::check()) {
-        if (in_array(Auth::user()->role, ['admin', 'super_admin'], true)) {
+        $role = Auth::user()->role;
+
+        if (in_array($role, ['admin', 'super_admin'], true)) {
             return redirect()->route('dashboard');
+        }
+
+        if ($role === 'pengunjung') {
+            return redirect()->route('visitor.dashboard');
         }
 
         return redirect()->route('user.dashboard');
@@ -91,6 +99,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
         return view('questions');
     })->name('admin.questions');
 
+    Route::get('/residents', function () {
+        return view('residents');
+    })->name('admin.residents');
+
     Route::get('/settings', function () {
         return view('settings');
     })->name('settings');
@@ -99,20 +111,36 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| ROUTE USER (PENGHUNI) — WAJIB LOGIN SEPERTI ADMIN
+| ROUTE USER / PENGHUNI KOST — WAJIB LOGIN ROLE PENGHUNI
 |--------------------------------------------------------------------------
 */
 
 Route::prefix('user')
     ->name('user.')
-    ->middleware(['auth'])
+    ->middleware(['auth', 'role:penghuni,user'])
     ->group(function () {
-        // Dashboard User (ter-cache + preload agar cepat)
-        Route::get('/dashboard', function (PublicCatalogService $catalog) {
+        // Dashboard Penghuni (status kamar, tagihan, laundry, keluhan, pengumuman & Wi-Fi)
+        Route::get('/dashboard', function (Request $request, PublicCatalogService $catalog, ResidentController $resident) {
             return view('user.dashboard', [
                 'initialCatalog' => $catalog->getUserDashboardPayload(),
+                'residentSummary' => $resident->buildSummaryForUser($request->user()->id),
+                'isVisitorMode' => false,
             ]);
         })->name('dashboard');
+
+        // Tagihan Sewa & Laundry Penghuni
+        Route::get('/tagihan', function (Request $request, ResidentController $resident) {
+            return view('user.billing', [
+                'residentSummary' => $resident->buildSummaryForUser($request->user()->id),
+            ]);
+        })->name('billing');
+
+        // Laporan Keluhan Fasilitas Penghuni
+        Route::get('/keluhan', function (Request $request, ResidentController $resident) {
+            return view('user.complaints', [
+                'residentSummary' => $resident->buildSummaryForUser($request->user()->id),
+            ]);
+        })->name('complaints');
 
         // Informasi Kost (ter-cache + preload agar cepat)
         Route::get('/informasi-kost', function (PublicCatalogService $catalog) {
@@ -133,7 +161,54 @@ Route::prefix('user')
         Route::view('/chatbot', 'user.chatbot')
             ->name('chatbot');
 
-        // Profil User
+        // Profil Penghuni
+        Route::get('/profile', [ProfileController::class, 'index'])
+            ->name('profile');
+
+        Route::patch('/profile', [ProfileController::class, 'update'])
+            ->name('profile.update');
+
+        Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
+            ->name('profile.photo');
+
+        Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
+            ->name('profile.password');
+    });
+
+
+/*
+|--------------------------------------------------------------------------
+| ROUTE PENGUNJUNG / CALON PENGHUNI — WAJIB LOGIN ROLE PENGUNJUNG
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('pengunjung')
+    ->name('visitor.')
+    ->middleware(['auth', 'role:pengunjung'])
+    ->group(function () {
+        Route::get('/dashboard', function (PublicCatalogService $catalog) {
+            return view('user.dashboard', [
+                'initialCatalog' => $catalog->getUserDashboardPayload(),
+                'residentSummary' => null,
+                'isVisitorMode' => true,
+            ]);
+        })->name('dashboard');
+
+        Route::get('/informasi-kost', function (PublicCatalogService $catalog) {
+            return view('user.inform', [
+                'initialCatalog' => $catalog->getUserInformationPayload(),
+            ]);
+        })->name('inform');
+
+        Route::get('/rooms', [RoomController::class, 'index'])
+            ->name('rooms');
+
+        Route::get('/rooms/{slug}', [RoomController::class, 'show'])
+            ->name('rooms.show');
+
+        Route::view('/chatbot', 'user.chatbot')
+            ->name('chatbot');
+
         Route::get('/profile', [ProfileController::class, 'index'])
             ->name('profile');
 

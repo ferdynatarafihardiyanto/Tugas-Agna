@@ -51,6 +51,25 @@
 
 <body>
 
+    @php
+        $isVisitor = ($isVisitorMode ?? false) || (auth()->user()?->role === 'pengunjung');
+        $routeGroup = $isVisitor ? 'visitor' : 'user';
+        $resData = $residentSummary ?? [];
+        $tenancy = $resData['tenancy'] ?? null;
+        $latestPayment = $resData['latest_payment'] ?? null;
+        $activeLaundry = $resData['active_laundry'] ?? null;
+        $openComplaints = (int) ($resData['open_complaints_count'] ?? 0);
+        $announcements = collect($resData['announcements'] ?? []);
+        $wifiInfo = $resData['wifi'] ?? [];
+        $laundrySvc = $resData['laundry_service'] ?? null;
+        $paymentStatusMap = [
+            'belum_lunas' => 'Belum Lunas',
+            'menunggu_verifikasi' => 'Menunggu Verifikasi',
+            'lunas' => 'Lunas',
+            'ditolak' => 'Perlu Upload Ulang',
+        ];
+    @endphp
+
     @include('user_partials.sidebar')
 
     <main class="main-content">
@@ -74,16 +93,16 @@
                 </button>
 
                 <div>
-                    <h1>Dashboard</h1>
-                    <p>Selamat datang di layanan penghuni Omah Amah.</p>
+                    <h1>{{ $isVisitor ? 'Dashboard Pengunjung' : 'Dashboard Penghuni' }}</h1>
+                    <p>{{ $isVisitor ? 'Jelajahi informasi kamar dan fasilitas Omah Amah.' : 'Selamat datang kembali di layanan penghuni Omah Amah.' }}</p>
                 </div>
 
             </div>
 
 
-            <!-- PROFIL PENGHUNI -->
+            <!-- PROFIL PENGGUNA -->
             @auth
-                <a href="{{ route('user.profile') }}"
+                <a href="{{ route($routeGroup . '.profile') }}"
                    class="profile"
                    style="text-decoration:none; color:inherit; cursor:pointer;">
 
@@ -106,7 +125,7 @@
 
                     <div class="profile-details">
                         <div class="profile-name">{{ auth()->user()->name }}</div>
-                        <div class="profile-role">Member Omah Amah</div>
+                        <div class="profile-role">{{ $isVisitor ? 'Pengunjung Omah Amah' : 'Penghuni Omah Amah' }}</div>
                     </div>
                 </a>
             @else
@@ -121,416 +140,492 @@
 
         </header>
 
+        @if($isVisitor)
+            <!-- HERO SECTION PENGUNJUNG -->
+            <section class="user-hero">
 
-        <!-- HERO SECTION -->
-        <section class="user-hero">
+                <div class="hero-content">
 
-            <div class="hero-content">
+                    <div class="hero-eyebrow">
+                        <span>Teman menemukan tempat tinggal</span>
+                    </div>
 
-                <div class="hero-eyebrow">
-                    <span>Teman menemukan tempat tinggal</span>
+                    <h2 class="hero-title">
+                        Temukan Kost Nyaman yang Sesuai dengan Kebutuhanmu
+                    </h2>
+
+                    <p class="hero-description">
+                        Temukan tempat tinggal yang nyaman untuk beristirahat
+                        dan beraktivitas. Jelajahi pilihan kamar, kenali fasilitas,
+                        dan dapatkan informasi kost dengan lebih mudah bersama
+                        Omah Amah.
+                    </p>
+
+                    <div class="hero-actions">
+
+                        <a href="{{ route('visitor.inform') }}" class="btn-hero-primary">
+                            <span>Lihat Kamar</span>
+                            <i class="bi bi-arrow-right-circle-fill"></i>
+                        </a>
+
+                        <a href="{{ route('visitor.chatbot') }}" class="btn-hero-secondary">
+                            <i class="bi bi-robot"></i>
+                            <span>Tanya Amah AI</span>
+                        </a>
+
+                    </div>
+
+                    <div class="hero-note">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Informasi kost lebih mudah dalam satu tempat</span>
+                    </div>
+
                 </div>
 
-                <h2 class="hero-title">
-                    Temukan Kost Nyaman yang Sesuai dengan Kebutuhanmu
-                </h2>
+                <div class="hero-visual">
 
-                <p class="hero-description">
-                    Temukan tempat tinggal yang nyaman untuk beristirahat
-                    dan beraktivitas. Jelajahi pilihan kamar, kenali fasilitas,
-                    dan dapatkan informasi kost dengan lebih mudah bersama
-                    Omah Amah.
-                </p>
+                    <div class="hero-image-wrapper">
 
-                <div class="hero-actions">
+                        <img
+                            src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85"
+                            alt="Kamar kost modern yang nyaman"
+                            class="hero-image"
+                        >
 
-                    <a href="{{ route('user.inform') }}" class="btn-hero-primary">
-                        <span>Lihat Kamar</span>
-                        <i class="bi bi-arrow-right-circle-fill"></i>
+                    </div>
+
+                    <div class="hero-decoration decoration-one"></div>
+                    <div class="hero-decoration decoration-two"></div>
+
+                </div>
+
+            </section>
+        @else
+            <!-- HERO SECTION PENGHUNI -->
+            <section class="user-hero">
+
+                <div class="hero-content">
+
+                    <div class="hero-eyebrow">
+                        <span>Layanan penghuni Omah Amah</span>
+                    </div>
+
+                    <h2 class="hero-title">
+                        Kelola Kebutuhan Tinggalmu di <span>Omah Amah</span>
+                    </h2>
+
+                    <p class="hero-description">
+                        Pantau kamar yang kamu tempati, jatuh tempo sewa bulanan,
+                        konfirmasi tagihan, tracking laundry, serta ajukan laporan
+                        perbaikan fasilitas langsung kepada pengelola.
+                    </p>
+
+                    <div class="hero-actions">
+
+                        <a href="{{ route('user.billing') }}" class="btn-hero-primary">
+                            <span>Tagihan &amp; Laundry</span>
+                            <i class="bi bi-arrow-right-circle-fill"></i>
+                        </a>
+
+                        <a href="{{ route('user.complaints') }}" class="btn-hero-secondary">
+                            <i class="bi bi-tools"></i>
+                            <span>Lapor Keluhan</span>
+                        </a>
+
+                    </div>
+
+                    <div class="hero-note">
+                        <i class="bi bi-wifi"></i>
+                        <span>Info Wi-Fi penghuni &amp; pengumuman kost terbaru tersedia di bawah</span>
+                    </div>
+
+                </div>
+
+                <div class="hero-visual">
+
+                    <div class="hero-image-wrapper">
+
+                        <img
+                            src="{{ $tenancy?->room_image_url ?: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85' }}"
+                            alt="Kamar hunian Omah Amah"
+                            class="hero-image"
+                        >
+
+                    </div>
+
+                    <div class="hero-decoration decoration-one"></div>
+                    <div class="hero-decoration decoration-two"></div>
+
+                </div>
+
+            </section>
+        @endif
+
+        @if($isVisitor)
+            <!-- INFORMASI KOST (PENGUNJUNG) -->
+            <section class="kost-information">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-eyebrow">INFORMASI PENGHUNI</span>
+                        <h2>Kenali Sebelum Memilih</h2>
+                        <p>
+                            Informasi singkat untuk membantumu mengenal hunian Omah Amah.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="kost-info-grid">
+
+                    <!-- LOKASI -->
+                    <div class="kost-info-card">
+
+                        <div class="kost-info-icon icon-location">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                        <div class="kost-info-content">
+
+                            <span class="kost-info-label">Lokasi Kost</span>
+
+                            <h3 id="infoLokasi">Memuat...</h3>
+
+                            <p>
+                                <i class="bi bi-clock"></i>
+                                <span id="infoLokasiStatus">-</span>
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- HARGA -->
+                    <div class="kost-info-card">
+
+                        <div class="kost-info-icon icon-price">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+
+                        <div class="kost-info-content">
+
+                            <span class="kost-info-label">Harga Kost</span>
+
+                            <h3 id="infoHarga">Memuat...</h3>
+
+                            <p>
+                                <i class="bi bi-clock"></i>
+                                <span id="infoHargaStatus">-</span>
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FASILITAS -->
+                    <div class="kost-info-card">
+
+                        <div class="kost-info-icon icon-facility">
+                            <i class="bi bi-house-check"></i>
+                        </div>
+
+                        <div class="kost-info-content">
+
+                            <span class="kost-info-label">Fasilitas</span>
+
+                            <h3 id="infoFasilitas">Memuat...</h3>
+
+                            <p>
+                                <i class="bi bi-clock"></i>
+                                <span id="infoFasilitasStatus">-</span>
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- KETERSEDIAAN -->
+                    <div class="kost-info-card">
+
+                        <div class="kost-info-icon icon-status">
+                            <i class="bi bi-door-open"></i>
+                        </div>
+
+                        <div class="kost-info-content">
+
+                            <span class="kost-info-label">Ketersediaan Kamar</span>
+
+                            <h3 id="infoKetersediaan">Memuat...</h3>
+
+                            <p>
+                                <i class="bi bi-clock"></i>
+                                <span id="infoKetersediaanStatus">-</span>
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+        @else
+            <!-- RINGKASAN HUNIAN SAYA (PENGHUNI) -->
+            <section class="kost-information">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-eyebrow">RINGKASAN HUNIAN SAYA</span>
+                        <h2>Status Kamar &amp; Layanan</h2>
+                        <p>
+                            Ringkasan kamar aktif, tagihan sewa, layanan laundry, serta akses Wi-Fi penghuni.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="kost-info-grid">
+
+                    <!-- KAMAR SAYA -->
+                    <div class="kost-info-card">
+                        <div class="kost-info-icon icon-location">
+                            <i class="bi bi-door-closed"></i>
+                        </div>
+                        <div class="kost-info-content">
+                            <span class="kost-info-label">Kamar Saya</span>
+                            <h3>
+                                {{ $tenancy ? $tenancy->room_name . ($tenancy->room_number ? ' (' . $tenancy->room_number . ')' : '') : 'Belum Ditempatkan' }}
+                            </h3>
+                            <p>
+                                <i class="bi bi-calendar-event"></i>
+                                <span>
+                                    {{ $tenancy ? 'Jatuh tempo ' . \Carbon\Carbon::parse($tenancy->due_date)->format('d M Y') : 'Menunggu penempatan admin' }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- TAGIHAN BULAN INI -->
+                    <div class="kost-info-card">
+                        <div class="kost-info-icon icon-price">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+                        <div class="kost-info-content">
+                            <span class="kost-info-label">Tagihan Sewa</span>
+                            <h3>
+                                {{ $latestPayment ? 'Rp ' . number_format((float) $latestPayment->amount, 0, ',', '.') : 'Belum Ada Tagihan' }}
+                            </h3>
+                            <p>
+                                <i class="bi bi-clock"></i>
+                                <span>
+                                    {{ $latestPayment ? ($paymentStatusMap[$latestPayment->status] ?? $latestPayment->status) . ' · ' . $latestPayment->billing_month : 'Cek menu Tagihan & Laundry' }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- LAYANAN LAUNDRY -->
+                    <div class="kost-info-card">
+                        <div class="kost-info-icon icon-facility">
+                            <i class="bi bi-basket2"></i>
+                        </div>
+                        <div class="kost-info-content">
+                            <span class="kost-info-label">Status Laundry</span>
+                            <h3>
+                                {{ $activeLaundry ? ucwords(str_replace('_', ' ', $activeLaundry->status)) : 'Belum Ada Cucian' }}
+                            </h3>
+                            <p>
+                                <i class="bi bi-clock"></i>
+                                <span>
+                                    {{ $activeLaundry ? $activeLaundry->weight_kg . ' kg · Rp ' . number_format((float) ($activeLaundry->total_price ?? 0), 0, ',', '.') : 'Tarif Rp ' . number_format((float) ($laundrySvc->price_per_kg ?? 7000), 0, ',', '.') . ' / kg' }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- WIFI & KELUHAN -->
+                    <div class="kost-info-card">
+                        <div class="kost-info-icon icon-status">
+                            <i class="bi bi-wifi"></i>
+                        </div>
+                        <div class="kost-info-content">
+                            <span class="kost-info-label">Wi-Fi &amp; Keluhan</span>
+                            <h3>{{ $wifiInfo['wifi_name'] ?? 'OmahAmah_WiFi' }}</h3>
+                            <p>
+                                <i class="bi bi-key"></i>
+                                <span>
+                                    {{ !empty($wifiInfo['wifi_password']) ? 'Sandi: ' . $wifiInfo['wifi_password'] . ' · ' : '' }}{{ $openComplaints }} keluhan aktif
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+        @endif
+
+
+        @if($isVisitor)
+            <!-- PILIHAN KAMAR (PENGUNJUNG) -->
+            <section class="room-selection">
+
+                <div class="room-section-heading">
+
+                    <div>
+                        <span class="section-eyebrow">TEMUKAN HUNIANMU</span>
+                        <h2>Pilihan Kamar untukmu</h2>
+                        <p>
+                            Jelajahi pilihan kamar dan temukan ruang nyaman
+                            yang sesuai dengan kebutuhanmu.
+                        </p>
+                    </div>
+
+                    <a href="{{ route('visitor.inform') }}" class="room-view-all">
+                        Lihat semua
+                        <i class="bi bi-arrow-right"></i>
                     </a>
 
-                    <a href="{{ url('/user/chatbot') }}" class="btn-hero-secondary">
-                        <i class="bi bi-robot"></i>
-                        <span>Tanya Amah AI</span>
-                    </a>
-
-                </div>
-
-                <div class="hero-note">
-                    <i class="bi bi-check-circle-fill"></i>
-                    <span>Informasi kost lebih mudah dalam satu tempat</span>
-                </div>
-
-            </div>
-
-            <div class="hero-visual">
-
-                <div class="hero-image-wrapper">
-
-                    <img
-                        src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85"
-                        alt="Kamar kost modern yang nyaman"
-                        class="hero-image"
-                    >
-
-                </div>
-
-                <div class="hero-decoration decoration-one"></div>
-                <div class="hero-decoration decoration-two"></div>
-
-            </div>
-
-        </section>
-
-
-        <!-- INFORMASI KOST -->
-        <section class="kost-information">
-
-            <div class="section-heading">
-
-                <div>
-                    <span class="section-eyebrow">INFORMASI PENGHUNI</span>
-                    <h2>Kenali Sebelum Memilih</h2>
-                    <p>
-                        Informasi singkat untuk membantumu mengenal hunian Omah Amah.
-                    </p>
-                </div>
-
-            </div>
-
-            <div class="kost-info-grid">
-
-                <!-- LOKASI -->
-                <div class="kost-info-card">
-
-                    <div class="kost-info-icon icon-location">
-                        <i class="bi bi-geo-alt"></i>
-                    </div>
-
-                    <div class="kost-info-content">
-
-                        <span class="kost-info-label">Lokasi Kost</span>
-
-                        <h3 id="infoLokasi">Memuat...</h3>
-
-                        <p>
-                            <i class="bi bi-clock"></i>
-                            <span id="infoLokasiStatus">-</span>
-                        </p>
-
-                    </div>
-
                 </div>
 
 
-                <!-- HARGA -->
-                <div class="kost-info-card">
+                <div class="room-selection-grid">
 
-                    <div class="kost-info-icon icon-price">
-                        <i class="bi bi-wallet2"></i>
-                    </div>
-
-                    <div class="kost-info-content">
-
-                        <span class="kost-info-label">Harga Kost</span>
-
-                        <h3 id="infoHarga">Memuat...</h3>
-
-                        <p>
-                            <i class="bi bi-clock"></i>
-                            <span id="infoHargaStatus">-</span>
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <!-- FASILITAS -->
-                <div class="kost-info-card">
-
-                    <div class="kost-info-icon icon-facility">
-                        <i class="bi bi-house-check"></i>
-                    </div>
-
-                    <div class="kost-info-content">
-
-                        <span class="kost-info-label">Fasilitas</span>
-
-                        <h3 id="infoFasilitas">Memuat...</h3>
-
-                        <p>
-                            <i class="bi bi-clock"></i>
-                            <span id="infoFasilitasStatus">-</span>
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <!-- KETERSEDIAAN -->
-                <div class="kost-info-card">
-
-                    <div class="kost-info-icon icon-status">
-                        <i class="bi bi-door-open"></i>
-                    </div>
-
-                    <div class="kost-info-content">
-
-                        <span class="kost-info-label">Ketersediaan Kamar</span>
-
-                        <h3 id="infoKetersediaan">Memuat...</h3>
-
-                        <p>
-                            <i class="bi bi-clock"></i>
-                            <span id="infoKetersediaanStatus">-</span>
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- PILIHAN KAMAR -->
-        <section class="room-selection">
-
-            <div class="room-section-heading">
-
-                <div>
-                    <span class="section-eyebrow">TEMUKAN HUNIANMU</span>
-                    <h2>Pilihan Kamar untukmu</h2>
-                    <p>
-                        Jelajahi pilihan kamar dan temukan ruang nyaman
-                        yang sesuai dengan kebutuhanmu.
-                    </p>
-                </div>
-
-                <a href="{{ route('user.inform') }}" class="room-view-all">
-                    Lihat semua
-                    <i class="bi bi-arrow-right"></i>
-                </a>
-
-            </div>
-
-
-            <div class="room-selection-grid">
-
-                <!-- KAMAR A (STANDARD) -->
-                <article class="room-card">
-
-                    <div class="room-image-wrapper">
-
-                        <img
-                            id="imgKamarA"
-                            src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=700&q=80"
-                            alt="Contoh kamar tipe A"
-                            class="room-image"
-                            loading="lazy"
-                        >
-
-                        <span class="room-type-badge">Tipe A</span>
-
-                    </div>
-
-                    <div class="room-card-body">
-
-                        <h3 id="namaKamarA">Kamar Standard</h3>
-
-                        <div class="room-price">
-                            <strong id="hargaKamarA">Rp —</strong>
-                            <span>/ bulan</span>
+                    <!-- KAMAR A (STANDARD) -->
+                    <article class="room-card">
+                        <div class="room-image-wrapper">
+                            <img id="imgKamarA" src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=700&q=80" alt="Contoh kamar tipe A" class="room-image" loading="lazy">
+                            <span class="room-type-badge">Tipe A</span>
                         </div>
-
-                        <p class="room-description" id="descKamarA">
-                            Kamar nyaman dengan desain minimalis untuk menunjang
-                            istirahat dan aktivitas harianmu.
-                        </p>
-
-                        <div class="room-facilities">
-                            <span><i class="bi bi-wifi"></i> Wi-Fi</span>
-                            <span><i class="bi bi-snow"></i> AC</span>
-                            <span><i class="bi bi-door-closed"></i> Privat</span>
+                        <div class="room-card-body">
+                            <h3 id="namaKamarA">Kamar Standard</h3>
+                            <div class="room-price"><strong id="hargaKamarA">Rp —</strong><span>/ bulan</span></div>
+                            <p class="room-description" id="descKamarA">Kamar nyaman dengan desain minimalis untuk menunjang istirahat dan aktivitas harianmu.</p>
+                            <div class="room-facilities"><span><i class="bi bi-wifi"></i> Wi-Fi</span><span><i class="bi bi-snow"></i> AC</span><span><i class="bi bi-door-closed"></i> Privat</span></div>
+                            <a href="{{ route('visitor.rooms') }}" class="room-detail-button"><span>Lihat Detail</span><i class="bi bi-arrow-up-right"></i></a>
                         </div>
+                    </article>
 
-                        <a href="{{ route('user.rooms') }}" class="room-detail-button">
-                            <span>Lihat Detail</span>
+                    <!-- KAMAR B (NYAMAN) -->
+                    <article class="room-card">
+                        <div class="room-image-wrapper">
+                            <img id="imgKamarB" src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=700&q=80" alt="Contoh kamar tipe B" class="room-image" loading="lazy">
+                            <span class="room-type-badge">Tipe B</span>
+                        </div>
+                        <div class="room-card-body">
+                            <h3 id="namaKamarB">Kamar Nyaman</h3>
+                            <div class="room-price"><strong id="hargaKamarB">Rp —</strong><span>/ bulan</span></div>
+                            <p class="room-description" id="descKamarB">Pilihan kamar praktis dengan suasana tenang untuk belajar, bekerja, dan beristirahat.</p>
+                            <div class="room-facilities"><span><i class="bi bi-wifi"></i> Wi-Fi</span><span><i class="bi bi-lightning"></i> Listrik</span><span><i class="bi bi-door-closed"></i> Privat</span></div>
+                            <a href="{{ route('visitor.rooms') }}" class="room-detail-button"><span>Lihat Detail</span><i class="bi bi-arrow-up-right"></i></a>
+                        </div>
+                    </article>
+
+                    <!-- KAMAR C (PRIVAT) -->
+                    <article class="room-card">
+                        <div class="room-image-wrapper">
+                            <img id="imgKamarC" src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=700&q=80" alt="Contoh kamar tipe C" class="room-image" loading="lazy">
+                            <span class="room-type-badge">Tipe C</span>
+                        </div>
+                        <div class="room-card-body">
+                            <h3 id="namaKamarC">Kamar Privat</h3>
+                            <div class="room-price"><strong id="hargaKamarC">Rp —</strong><span>/ bulan</span></div>
+                            <p class="room-description" id="descKamarC">Kamar dengan penataan sederhana dan nyaman untuk mendukung keseharianmu.</p>
+                            <div class="room-facilities"><span><i class="bi bi-wifi"></i> Wi-Fi</span><span><i class="bi bi-lamp"></i> Lampu</span><span><i class="bi bi-door-closed"></i> Privat</span></div>
+                            <a href="{{ route('visitor.rooms') }}" class="room-detail-button"><span>Lihat Detail</span><i class="bi bi-arrow-up-right"></i></a>
+                        </div>
+                    </article>
+
+                </div>
+
+            </section>
+
+            <!-- KEUNGGULAN OMAH AMAH (PENGUNJUNG) -->
+            <section class="why-omah-section">
+
+                <div class="why-omah-heading">
+                    <span class="section-eyebrow">KEUNGGULAN KAMI</span>
+                    <h2>Kenapa Memilih Omah Amah?</h2>
+                    <p>Kami membantu kamu menemukan tempat tinggal yang nyaman, praktis, dan sesuai dengan kebutuhanmu.</p>
+                </div>
+
+                <div class="why-omah-grid">
+                    <div class="why-omah-card">
+                        <div class="why-omah-icon icon-green"><i class="bi bi-info-circle"></i></div>
+                        <h3>Informasi Kamar yang Jelas</h3>
+                        <p>Lihat informasi kamar, harga, dan fasilitas untuk membantu menentukan pilihan.</p>
+                    </div>
+                    <div class="why-omah-card">
+                        <div class="why-omah-icon icon-blue"><i class="bi bi-house-check"></i></div>
+                        <h3>Pilihan Kamar Nyaman</h3>
+                        <p>Temukan pilihan kamar yang dapat disesuaikan dengan kebutuhan tempat tinggalmu.</p>
+                    </div>
+                    <div class="why-omah-card">
+                        <div class="why-omah-icon icon-orange"><i class="bi bi-robot"></i></div>
+                        <h3>Bantuan Amah AI</h3>
+                        <p>Dapatkan bantuan untuk mencari informasi kost dengan lebih praktis.</p>
+                    </div>
+                    <div class="why-omah-card">
+                        <div class="why-omah-icon icon-purple"><i class="bi bi-clock-history"></i></div>
+                        <h3>Akses Informasi Praktis</h3>
+                        <p>Jelajahi informasi kost kapan saja dengan mudah melalui satu platform.</p>
+                    </div>
+                </div>
+
+            </section>
+        @else
+            <!-- PENGUMUMAN & LAYANAN PENGHUNI -->
+            <section class="why-omah-section">
+
+                <div class="why-omah-heading">
+                    <span class="section-eyebrow">PAPAN INFO PENGHUNI</span>
+                    <h2>Pengumuman &amp; Layanan Harian</h2>
+                    <p>Informasi terbaru dari pengelola kost serta akses cepat layanan penghuni Omah Amah.</p>
+                </div>
+
+                <div class="why-omah-grid">
+                    @foreach($announcements->take(2) as $idx => $announcement)
+                        <div class="why-omah-card">
+                            <div class="why-omah-icon {{ $idx === 0 ? 'icon-blue' : 'icon-orange' }}">
+                                <i class="bi {{ $announcement->category === 'aturan' ? 'bi-shield-check' : 'bi-megaphone' }}"></i>
+                            </div>
+                            <h3>{{ $announcement->title }}</h3>
+                            <p>{{ $announcement->content }}</p>
+                        </div>
+                    @endforeach
+
+                    <div class="why-omah-card">
+                        <div class="why-omah-icon icon-green">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+                        <h3>Tagihan &amp; Laundry</h3>
+                        <p>Upload bukti pembayaran sewa bulanan atau ajukan layanan laundry kiloan penghuni.</p>
+                        <a href="{{ route('user.billing') }}" class="room-detail-button mt-3">
+                            <span>Buka Tagihan &amp; Laundry</span>
                             <i class="bi bi-arrow-up-right"></i>
                         </a>
-
                     </div>
 
-                </article>
-
-
-                <!-- KAMAR B (NYAMAN) -->
-                <article class="room-card">
-
-                    <div class="room-image-wrapper">
-
-                        <img
-                            id="imgKamarB"
-                            src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=700&q=80"
-                            alt="Contoh kamar tipe B"
-                            class="room-image"
-                            loading="lazy"
-                        >
-
-                        <span class="room-type-badge">Tipe B</span>
-
-                    </div>
-
-                    <div class="room-card-body">
-
-                        <h3 id="namaKamarB">Kamar Nyaman</h3>
-
-                        <div class="room-price">
-                            <strong id="hargaKamarB">Rp —</strong>
-                            <span>/ bulan</span>
+                    <div class="why-omah-card">
+                        <div class="why-omah-icon icon-purple">
+                            <i class="bi bi-tools"></i>
                         </div>
-
-                        <p class="room-description" id="descKamarB">
-                            Pilihan kamar praktis dengan suasana tenang
-                            untuk belajar, bekerja, dan beristirahat.
-                        </p>
-
-                        <div class="room-facilities">
-                            <span><i class="bi bi-wifi"></i> Wi-Fi</span>
-                            <span><i class="bi bi-lightning"></i> Listrik</span>
-                            <span><i class="bi bi-door-closed"></i> Privat</span>
-                        </div>
-
-                        <a href="{{ route('user.rooms') }}" class="room-detail-button">
-                            <span>Lihat Detail</span>
+                        <h3>Lapor Perbaikan Kamar</h3>
+                        <p>Laporkan kendala AC, listrik, air, atau fasilitas bersama dan pantau penanganannya.</p>
+                        <a href="{{ route('user.complaints') }}" class="room-detail-button mt-3">
+                            <span>Buka Keluhan Fasilitas</span>
                             <i class="bi bi-arrow-up-right"></i>
                         </a>
-
                     </div>
-
-                </article>
-
-
-                <!-- KAMAR C (PRIVAT) -->
-                <article class="room-card">
-
-                    <div class="room-image-wrapper">
-
-                        <img
-                            id="imgKamarC"
-                            src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=700&q=80"
-                            alt="Contoh kamar tipe C"
-                            class="room-image"
-                            loading="lazy"
-                        >
-
-                        <span class="room-type-badge">Tipe C</span>
-
-                    </div>
-
-                    <div class="room-card-body">
-
-                        <h3 id="namaKamarC">Kamar Privat</h3>
-
-                        <div class="room-price">
-                            <strong id="hargaKamarC">Rp —</strong>
-                            <span>/ bulan</span>
-                        </div>
-
-                        <p class="room-description" id="descKamarC">
-                            Kamar dengan penataan sederhana dan nyaman
-                            untuk mendukung keseharianmu.
-                        </p>
-
-                        <div class="room-facilities">
-                            <span><i class="bi bi-wifi"></i> Wi-Fi</span>
-                            <span><i class="bi bi-lamp"></i> Lampu</span>
-                            <span><i class="bi bi-door-closed"></i> Privat</span>
-                        </div>
-
-                        <a href="{{ route('user.rooms') }}" class="room-detail-button">
-                            <span>Lihat Detail</span>
-                            <i class="bi bi-arrow-up-right"></i>
-                        </a>
-
-                    </div>
-
-                </article>
-
-            </div>
-
-        </section>
-
-
-        <!-- KEUNGGULAN OMAH AMAH -->
-        <section class="why-omah-section">
-
-            <div class="why-omah-heading">
-
-                <span class="section-eyebrow">KEUNGGULAN KAMI</span>
-
-                <h2>Kenapa Memilih Omah Amah?</h2>
-
-                <p>
-                    Kami membantu kamu menemukan tempat tinggal yang nyaman,
-                    praktis, dan sesuai dengan kebutuhanmu.
-                </p>
-
-            </div>
-
-            <div class="why-omah-grid">
-
-                <div class="why-omah-card">
-                    <div class="why-omah-icon icon-green">
-                        <i class="bi bi-info-circle"></i>
-                    </div>
-                    <h3>Informasi Kamar yang Jelas</h3>
-                    <p>
-                        Lihat informasi kamar, harga, dan fasilitas
-                        untuk membantu menentukan pilihan.
-                    </p>
                 </div>
 
-                <div class="why-omah-card">
-                    <div class="why-omah-icon icon-blue">
-                        <i class="bi bi-house-check"></i>
-                    </div>
-                    <h3>Pilihan Kamar Nyaman</h3>
-                    <p>
-                        Temukan pilihan kamar yang dapat disesuaikan
-                        dengan kebutuhan tempat tinggalmu.
-                    </p>
-                </div>
-
-                <div class="why-omah-card">
-                    <div class="why-omah-icon icon-orange">
-                        <i class="bi bi-robot"></i>
-                    </div>
-                    <h3>Bantuan Amah AI</h3>
-                    <p>
-                        Dapatkan bantuan untuk mencari informasi kost
-                        dengan lebih praktis.
-                    </p>
-                </div>
-
-                <div class="why-omah-card">
-                    <div class="why-omah-icon icon-purple">
-                        <i class="bi bi-clock-history"></i>
-                    </div>
-                    <h3>Akses Informasi Praktis</h3>
-                    <p>
-                        Jelajahi informasi kost kapan saja dengan mudah
-                        melalui satu platform.
-                    </p>
-                </div>
-
-            </div>
-
-        </section>
-
+            </section>
+        @endif
 
         <!-- BANTUAN AMAH AI -->
         <section class="ask-omah-section">
@@ -541,7 +636,7 @@
 
             <div class="ask-omah-content">
 
-                <h3>Bingung Memilih Kos?</h3>
+                <h3>{{ $isVisitor ? 'Bingung Memilih Kos?' : 'Butuh Bantuan Aturan atau Layanan Kost?' }}</h3>
 
                 <p>
                     Jangan khawatir! Tanyakan kebutuhanmu kepada Amah AI
@@ -552,7 +647,7 @@
 
             <div class="ask-omah-action">
 
-                <a href="{{ url('/user/chatbot') }}" class="btn-ask-omah">
+                <a href="{{ route($routeGroup . '.chatbot') }}" class="btn-ask-omah">
                     <span>Mulai Bertanya</span>
                     <i class="bi bi-arrow-right"></i>
                 </a>
@@ -569,7 +664,7 @@
 
                 <div class="footer-brand">
 
-                    <a href="{{ url('/user/dashboard') }}" class="footer-brand-logo">
+                    <a href="{{ route($routeGroup . '.dashboard') }}" class="footer-brand-logo">
 
                         <span class="footer-brand-icon">
                             <i class="bi bi-house-heart-fill"></i>
@@ -592,16 +687,16 @@
 
                     <h4>Navigasi</h4>
 
-                    <a href="{{ url('/user/dashboard') }}">Dashboard</a>
+                    <a href="{{ route($routeGroup . '.dashboard') }}">Dashboard</a>
 
-                    <a href="{{ route('user.inform') }}">Informasi Kost</a>
+                    <a href="{{ route($routeGroup . '.inform') }}">Informasi Kost</a>
 
-                    <a href="{{ url('/user/rooms') }}">Kamar &amp; Fasilitas</a>
+                    <a href="{{ route($routeGroup . '.rooms') }}">Kamar &amp; Fasilitas</a>
 
-                    <a href="{{ url('/user/chatbot') }}">Chatbot AI</a>
+                    <a href="{{ route($routeGroup . '.chatbot') }}">Chatbot AI</a>
 
                     @auth
-                        <a href="{{ route('user.profile') }}">
+                        <a href="{{ route($routeGroup . '.profile') }}">
                             <i class="bi bi-person-circle"></i>
                             Profil Saya
                         </a>

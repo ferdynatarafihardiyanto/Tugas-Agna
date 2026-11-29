@@ -59,6 +59,15 @@
                 <span class="menu-text">Pesan &amp; Pertanyaan</span>
             </a>
 
+            <a href="{{ route('admin.residents') }}"
+            class="menu-link {{ request()->is('residents') ? 'active' : '' }}"
+            title="Penghuni dan Layanan">
+                <span class="menu-icon">
+                    <i class="bi bi-people"></i>
+                </span>
+                <span class="menu-text">Penghuni &amp; Layanan</span>
+            </a>
+
             <a href="{{ route('settings') }}" class="menu-link" title="Pengaturan">
                 <span class="menu-icon">⚙</span>
                 <span class="menu-text">Pengaturan</span>

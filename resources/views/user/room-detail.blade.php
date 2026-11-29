@@ -16,6 +16,10 @@
 
 <body>
 
+    @php
+        $routeGroup = (auth()->user()?->role === 'pengunjung') ? 'visitor' : 'user';
+    @endphp
+
     @include('user_partials.sidebar')
 
     <main class="main-content">
@@ -77,7 +81,7 @@
         @endphp
 
         <!-- Tombol Kembali -->
-        <a href="{{ route('user.rooms') }}" class="room-detail-back">
+        <a href="{{ route($routeGroup . '.rooms') }}" class="room-detail-back">
             <i class="bi bi-arrow-left"></i>
             Kembali
         </a>
@@ -253,7 +257,7 @@
             </p>
 
             <div class="room-detail-facilities-action">
-                <a href="{{ route('user.rooms') }}" class="room-detail-facilities-button">
+                <a href="{{ route($routeGroup . '.rooms') }}" class="room-detail-facilities-button">
                     <i class="bi bi-grid"></i> Lihat Kamar dan Fasilitas <i class="bi bi-arrow-right"></i>
                 </a>
             </div>
@@ -263,7 +267,7 @@
         <footer class="user-footer">
             <div class="user-footer-main">
                 <div class="footer-brand">
-                    <a href="{{ url('/user/dashboard') }}" class="footer-brand-logo">
+                    <a href="{{ route($routeGroup . '.dashboard') }}" class="footer-brand-logo">
                         <span class="footer-brand-icon"><i class="bi bi-house-heart-fill"></i></span>
                         <span>Omah <strong>Amah</strong></span>
                     </a>
@@ -271,10 +275,10 @@
                 </div>
                 <div class="footer-navigation">
                     <h4>Navigasi</h4>
-                    <a href="{{ url('/user/dashboard') }}">Dashboard</a>
-                    <a href="{{ route('user.inform') }}">Informasi Kost</a>
-                    <a href="{{ url('/user/rooms') }}">Kamar &amp; Fasilitas</a>
-                    <a href="{{ url('/user/chatbot') }}">Chatbot AI</a>
+                    <a href="{{ route($routeGroup . '.dashboard') }}">Dashboard</a>
+                    <a href="{{ route($routeGroup . '.inform') }}">Informasi Kost</a>
+                    <a href="{{ route($routeGroup . '.rooms') }}">Kamar &amp; Fasilitas</a>
+                    <a href="{{ route($routeGroup . '.chatbot') }}">Chatbot AI</a>
                 </div>
             </div>
             <div class="user-footer-bottom">

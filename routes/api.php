@@ -2,7 +2,9 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AdminResidentController;
 use App\Http\Controllers\Api\OmahAmahController;
+use App\Http\Controllers\Api\ResidentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -54,7 +56,33 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::post('/admin/password', [OmahAmahController::class, 'updateAdminPassword']);
     Route::get('/notification-settings', [OmahAmahController::class, 'getNotificationSettings']);
     Route::post('/notification-settings', [OmahAmahController::class, 'updateNotificationSettings']);
+
+    // Kelola Penghuni, Tagihan, Keluhan, Laundry Penghuni, Pengumuman & Wi-Fi
+    Route::get('/admin/residents/overview', [AdminResidentController::class, 'overview']);
+    Route::put('/admin/users/{id}/role', [AdminResidentController::class, 'updateUserRole']);
+    Route::post('/admin/tenancies', [AdminResidentController::class, 'storeTenancy']);
+    Route::put('/admin/tenancies/{id}/end', [AdminResidentController::class, 'endTenancy']);
+    Route::post('/admin/payments', [AdminResidentController::class, 'storePayment']);
+    Route::put('/admin/payments/{id}', [AdminResidentController::class, 'updatePaymentStatus']);
+    Route::put('/admin/complaints/{id}', [AdminResidentController::class, 'updateComplaintStatus']);
+    Route::put('/admin/laundry-orders/{id}', [AdminResidentController::class, 'updateLaundryOrderStatus']);
+    Route::post('/admin/announcements', [AdminResidentController::class, 'storeAnnouncement']);
+    Route::delete('/admin/announcements/{id}', [AdminResidentController::class, 'deleteAnnouncement']);
+    Route::put('/admin/wifi', [AdminResidentController::class, 'updateWifi']);
 });
+
+// API Khusus Penghuni Kos (Wajib Login Role Penghuni)
+Route::middleware(['auth:sanctum', 'role:penghuni,user'])
+    ->prefix('resident')
+    ->group(function () {
+        Route::get('/dashboard-summary', [ResidentController::class, 'dashboardSummary']);
+        Route::get('/payments', [ResidentController::class, 'payments']);
+        Route::post('/payments/{id}/proof', [ResidentController::class, 'submitPaymentProof']);
+        Route::get('/complaints', [ResidentController::class, 'complaints']);
+        Route::post('/complaints', [ResidentController::class, 'storeComplaint']);
+        Route::get('/laundry-orders', [ResidentController::class, 'laundryOrders']);
+        Route::post('/laundry-orders', [ResidentController::class, 'storeLaundryOrder']);
+    });
 
 // API User (Sanctum)
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {

@@ -1,3 +1,8 @@
+@php
+    $isVisitor = (auth()->user()?->role === 'pengunjung');
+    $routeGroup = $isVisitor ? 'visitor' : 'user';
+@endphp
+
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
@@ -9,22 +14,42 @@
     <div class="menu-label">MENU UTAMA</div>
 
     <nav class="sidebar-nav">
-        <a href="{{ route('user.dashboard') }}"
-           class="menu-link sidebar-link {{ request()->is('user/dashboard') ? 'active' : '' }}"
+        <a href="{{ route($routeGroup . '.dashboard') }}"
+           class="menu-link sidebar-link {{ request()->routeIs($routeGroup . '.dashboard') ? 'active' : '' }}"
            title="Dashboard">
             <i class="bi bi-grid menu-icon"></i>
             <span class="menu-text">Dashboard</span>
         </a>
 
-        <a href="{{ route('user.inform') }}"
-           class="menu-link sidebar-link {{ request()->is('user/informasi-kost') ? 'active' : '' }}"
+        @if(!$isVisitor)
+            <a href="{{ route('user.billing') }}"
+               class="menu-link sidebar-link {{ request()->routeIs('user.billing') ? 'active' : '' }}"
+               title="Tagihan dan Laundry">
+                <span class="menu-icon">
+                    <i class="bi bi-receipt"></i>
+                </span>
+                <span class="menu-text">Tagihan &amp; Laundry</span>
+            </a>
+
+            <a href="{{ route('user.complaints') }}"
+               class="menu-link sidebar-link {{ request()->routeIs('user.complaints') ? 'active' : '' }}"
+               title="Keluhan Fasilitas">
+                <span class="menu-icon">
+                    <i class="bi bi-tools"></i>
+                </span>
+                <span class="menu-text">Keluhan Fasilitas</span>
+            </a>
+        @endif
+
+        <a href="{{ route($routeGroup . '.inform') }}"
+           class="menu-link sidebar-link {{ request()->routeIs($routeGroup . '.inform') ? 'active' : '' }}"
            title="Informasi Kost">
             <i class="bi bi-info-circle menu-icon"></i>
             <span class="menu-text">Informasi Kost</span>
         </a>
 
-        <a href="{{ route('user.rooms') }}"
-           class="menu-link {{ request()->is('user/rooms*') ? 'active' : '' }}"
+        <a href="{{ route($routeGroup . '.rooms') }}"
+           class="menu-link {{ request()->routeIs($routeGroup . '.rooms*') ? 'active' : '' }}"
            title="Kamar dan Fasilitas">
             <span class="menu-icon">
                 <i class="bi bi-house-door"></i>
@@ -32,8 +57,8 @@
             <span class="menu-text">Kamar dan Fasilitas</span>
         </a>
 
-        <a href="{{ url('/user/chatbot') }}"
-           class="menu-link {{ request()->is('user/chatbot') ? 'active' : '' }}"
+        <a href="{{ route($routeGroup . '.chatbot') }}"
+           class="menu-link {{ request()->routeIs($routeGroup . '.chatbot') ? 'active' : '' }}"
            title="Chatbot">
             <span class="menu-icon">
                 <i class="bi bi-robot"></i>
@@ -42,8 +67,8 @@
         </a>
 
         <!-- MENU PROFIL SAYA -->
-        <a href="{{ route('user.profile') }}"
-           class="menu-link {{ request()->routeIs('user.profile*') ? 'active' : '' }}"
+        <a href="{{ route($routeGroup . '.profile') }}"
+           class="menu-link {{ request()->routeIs($routeGroup . '.profile*') ? 'active' : '' }}"
            title="Profil Saya">
             <span class="menu-icon">
                 <i class="bi bi-person"></i>

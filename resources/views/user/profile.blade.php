@@ -552,6 +552,8 @@
 @php
     $user = auth()->user();
     $initial = strtoupper(substr($user->name ?? 'U', 0, 1));
+    $isVisitor = ($user?->role === 'pengunjung');
+    $routeGroup = $isVisitor ? 'visitor' : 'user';
     // Cek foto dari URL Cloudinary atau path storage lokal
     $userPhoto = $user->profile_photo_url;
 @endphp
@@ -560,34 +562,46 @@
      SIDEBAR
 =========================== -->
 <aside class="sidebar" id="sidebar">
-    <a href="{{ route('user.dashboard') }}" class="brand">
+    <a href="{{ route($routeGroup . '.dashboard') }}" class="brand">
         <div class="brand-icon"><i class="bi bi-house-door-fill"></i></div>
         Omah Amah
     </a>
 
     <ul class="nav-list">
         <li>
-            <a href="{{ route('user.dashboard') }}" class="nav-link {{ request()->routeIs('user.dashboard') ? 'active' : '' }}">
+            <a href="{{ route($routeGroup . '.dashboard') }}" class="nav-link {{ request()->routeIs($routeGroup . '.dashboard') ? 'active' : '' }}">
                 <i class="bi bi-grid"></i> Dashboard
             </a>
         </li>
+        @if(!$isVisitor)
+            <li>
+                <a href="{{ route('user.billing') }}" class="nav-link {{ request()->routeIs('user.billing') ? 'active' : '' }}">
+                    <i class="bi bi-receipt"></i> Tagihan &amp; Laundry
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('user.complaints') }}" class="nav-link {{ request()->routeIs('user.complaints') ? 'active' : '' }}">
+                    <i class="bi bi-tools"></i> Keluhan Fasilitas
+                </a>
+            </li>
+        @endif
         <li>
-            <a href="{{ route('user.inform') }}" class="nav-link {{ request()->routeIs('user.inform') ? 'active' : '' }}">
+            <a href="{{ route($routeGroup . '.inform') }}" class="nav-link {{ request()->routeIs($routeGroup . '.inform') ? 'active' : '' }}">
                 <i class="bi bi-house"></i> Informasi Kost
             </a>
         </li>
         <li>
-            <a href="{{ route('user.rooms') }}" class="nav-link {{ request()->routeIs('user.rooms*') ? 'active' : '' }}">
+            <a href="{{ route($routeGroup . '.rooms') }}" class="nav-link {{ request()->routeIs($routeGroup . '.rooms*') ? 'active' : '' }}">
                 <i class="bi bi-door-open"></i> Kamar & Fasilitas
             </a>
         </li>
         <li>
-            <a href="{{ route('user.chatbot') }}" class="nav-link {{ request()->routeIs('user.chatbot') ? 'active' : '' }}">
+            <a href="{{ route($routeGroup . '.chatbot') }}" class="nav-link {{ request()->routeIs($routeGroup . '.chatbot') ? 'active' : '' }}">
                 <i class="bi bi-chat-dots"></i> Chatbot AI
             </a>
         </li>
         <li>
-            <a href="{{ route('user.profile') }}" class="nav-link {{ request()->routeIs('user.profile*') ? 'active' : '' }}">
+            <a href="{{ route($routeGroup . '.profile') }}" class="nav-link {{ request()->routeIs($routeGroup . '.profile*') ? 'active' : '' }}">
                 <i class="bi bi-person"></i> Profil Saya
             </a>
         </li>
@@ -717,7 +731,7 @@
                         <p>Pastikan data dirimu selalu terbaru.</p>
                     </div>
 
-                    <form action="{{ route('user.profile.update') }}" method="POST" enctype="multipart/form-data" id="profileForm">
+                    <form action="{{ route($routeGroup . '.profile.update') }}" method="POST" enctype="multipart/form-data" id="profileForm">
                         @csrf
                         @method('PATCH')
 
@@ -772,7 +786,7 @@
                         <div class="form-footer">
                             <small>Periksa kembali sebelum menyimpan.</small>
                             <div class="btn-actions">
-                                <a href="{{ route('user.dashboard') }}" class="btn-cancel">Batal</a>
+                                <a href="{{ route($routeGroup . '.dashboard') }}" class="btn-cancel">Batal</a>
                                 <button type="submit" class="btn-save">Simpan perubahan</button>
                             </div>
                         </div>
@@ -796,7 +810,7 @@
         <h4>Ubah Kata Sandi</h4>
         <p>Masukkan kata sandi lama dan kata sandi baru Anda.</p>
 
-        <form action="{{ route('user.profile.password') }}" method="POST">
+        <form action="{{ route($routeGroup . '.profile.password') }}" method="POST">
             @csrf
             @method('PATCH')
 

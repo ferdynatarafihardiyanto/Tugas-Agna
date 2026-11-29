@@ -78,7 +78,7 @@ class ProfileController extends Controller
 
         // 5. Kembalikan ke halaman profil dengan pesan sukses
         return redirect()
-            ->route('user.profile')
+            ->route($this->profileRouteName($user->role))
             ->with('success', 'Profil berhasil diperbarui!');
     }
 
@@ -111,7 +111,7 @@ class ProfileController extends Controller
         ]);
 
         return redirect()
-            ->route('user.profile')
+            ->route($this->profileRouteName($user->role))
             ->with('success', 'Foto profil berhasil diperbarui!');
     }
 
@@ -136,7 +136,12 @@ class ProfileController extends Controller
         ]);
 
         return redirect()
-            ->route('user.profile')
+            ->route($this->profileRouteName($user->role))
             ->with('success', 'Kata sandi berhasil diubah!');
+    }
+
+    private function profileRouteName(?string $role): string
+    {
+        return $role === 'pengunjung' ? 'visitor.profile' : 'user.profile';
     }
 }

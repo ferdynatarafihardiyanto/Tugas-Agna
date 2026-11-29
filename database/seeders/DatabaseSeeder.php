@@ -29,6 +29,8 @@ class DatabaseSeeder extends Seeder
                 'visit_hours' => '08.00 - 21.00',
                 'quiet_hours' => '22.00 - 06.00',
                 'maps_link' => 'https://www.google.com/maps/search/?api=1&query=Omah+Amah',
+                'wifi_name' => 'OmahAmah_WiFi',
+                'wifi_password' => 'nyamandiomah',
                 'created_at' => $now,
                 'updated_at' => $now,
             ]
@@ -198,7 +200,7 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
-            User::firstOrCreate(
+            $penghuni = User::firstOrCreate(
                 ['email' => 'penghuni@omahamah.com'],
                 [
                     'name' => 'Penghuni Demo',
@@ -206,6 +208,86 @@ class DatabaseSeeder extends Seeder
                     'role' => 'penghuni',
                 ]
             );
+
+            User::firstOrCreate(
+                ['email' => 'pengunjung@omahamah.com'],
+                [
+                    'name' => 'Pengunjung Demo',
+                    'password' => Hash::make($demoPassword),
+                    'role' => 'pengunjung',
+                ]
+            );
+
+            if (DB::table('announcements')->count() === 0) {
+                DB::table('announcements')->insert([
+                    [
+                        'title' => 'Pengingat Jam Tenang & Kebersihan Dapur Bersama',
+                        'content' => 'Mohon menjaga ketenangan mulai pukul 22.00 WIB dan membersihkan peralatan setelah memakai dapur bersama.',
+                        'category' => 'aturan',
+                        'is_active' => true,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ],
+                    [
+                        'title' => 'Jadwal Pembersihan Area Bersama',
+                        'content' => 'Pembersihan koridor, kamar mandi bersama, dan area parkir dilakukan rutin setiap hari Rabu & Sabtu pagi.',
+                        'category' => 'umum',
+                        'is_active' => true,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ],
+                ]);
+            }
+
+            $sampleRoom = Room::where('slug', 'nyaman')->first() ?? Room::first();
+            if ($sampleRoom && DB::table('tenancies')->where('user_id', $penghuni->id)->count() === 0) {
+                $tenancyId = DB::table('tenancies')->insertGetId([
+                    'user_id' => $penghuni->id,
+                    'room_id' => $sampleRoom->id,
+                    'room_number' => $sampleRoom->room_code ?? 'B01',
+                    'start_date' => now()->subMonth()->toDateString(),
+                    'due_date' => now()->addDays(7)->toDateString(),
+                    'monthly_rent' => $sampleRoom->monthly_price ?? 1350000,
+                    'status' => 'aktif',
+                    'notes' => 'Hunian aktif penghuni kos Omah Amah.',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+
+                DB::table('resident_payments')->insert([
+                    'tenancy_id' => $tenancyId,
+                    'user_id' => $penghuni->id,
+                    'billing_month' => now()->format('F Y'),
+                    'amount' => $sampleRoom->monthly_price ?? 1350000,
+                    'due_date' => now()->addDays(7)->toDateString(),
+                    'status' => 'belum_lunas',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+
+                DB::table('laundry_orders')->insert([
+                    'user_id' => $penghuni->id,
+                    'weight_kg' => 3.5,
+                    'total_price' => 24500,
+                    'status' => 'dicuci',
+                    'notes' => 'Cuci lipat dan setrika rapi',
+                    'estimated_done_at' => now()->addDays(1)->toDateString(),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+
+                DB::table('resident_complaints')->insert([
+                    'user_id' => $penghuni->id,
+                    'room_id' => $sampleRoom->id,
+                    'category' => 'fasilitas',
+                    'title' => 'Pengecekan keran air kamar mandi',
+                    'description' => 'Keran kamar mandi sedikit menetes saat ditutup rapat.',
+                    'status' => 'diproses',
+                    'admin_response' => 'Teknisi dijadwalkan mengecek hari ini pukul 14.00 WIB.',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
         }
     }
 }

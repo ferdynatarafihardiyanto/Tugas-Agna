@@ -46,9 +46,16 @@ class OmahAmahSystemTest extends TestCase
         $this->assertDatabaseHas('laundry_services', ['id' => 1, 'service_name' => 'Laundry Kiloan Omah Amah']);
         $this->assertDatabaseHas('admin_profiles', ['id' => 1]);
         $this->assertDatabaseHas('notification_settings', ['id' => 1]);
+        $this->assertDatabaseHas('users', ['email' => 'pengunjung@omahamah.com', 'role' => 'pengunjung']);
+        $this->assertDatabaseHas('users', ['email' => 'penghuni@omahamah.com', 'role' => 'penghuni']);
         $this->assertSame(3, DB::table('rooms')->count());
         $this->assertSame(12, DB::table('facilities')->count());
         $this->assertSame(3, DB::table('faqs')->count());
+        $this->assertSame(2, DB::table('announcements')->count());
+        $this->assertSame(1, DB::table('tenancies')->count());
+        $this->assertSame(1, DB::table('resident_payments')->count());
+        $this->assertSame(1, DB::table('laundry_orders')->count());
+        $this->assertSame(1, DB::table('resident_complaints')->count());
     }
 
     public function test_public_pages_and_guest_auth_redirects(): void
@@ -64,7 +71,8 @@ class OmahAmahSystemTest extends TestCase
 
         $this->get('/login')
             ->assertStatus(200)
-            ->assertSee('Penghuni / Calon Penghuni')
+            ->assertSee('Penghuni Kost')
+            ->assertSee('Pengunjung / Calon Penghuni')
             ->assertSee('Administrator')
             ->assertSee('Daftar Akun Penghuni');
 
@@ -80,13 +88,22 @@ class OmahAmahSystemTest extends TestCase
             '/laundry',
             '/chatbot',
             '/questions',
+            '/residents',
             '/settings',
             '/user/dashboard',
+            '/user/tagihan',
+            '/user/keluhan',
             '/user/informasi-kost',
             '/user/rooms',
             '/user/rooms/standard',
             '/user/chatbot',
             '/user/profile',
+            '/pengunjung/dashboard',
+            '/pengunjung/informasi-kost',
+            '/pengunjung/rooms',
+            '/pengunjung/rooms/standard',
+            '/pengunjung/chatbot',
+            '/pengunjung/profile',
         ];
 
         foreach ($protectedRoutes as $uri) {
@@ -146,8 +163,50 @@ class OmahAmahSystemTest extends TestCase
             ->assertStatus(200)
             ->assertDontSee('/api/kost-profile', false);
 
-        // Penghuni is forbidden from admin pages
+        // Registration prevents privilege escalation to admin
+        $this->postJson('/api/register', [
+            'name' => 'Hacker',
+            'email' => 'hacker@example.com',
+            'password' => 'password123',
+            'role' => 'admin',
+        ])->assertStatus(422);
+
+        // Register pengunjung role and enforce strict role separation
+        $this->postJson('/api/register', [
+            'name' => 'Siti Pengunjung',
+            'email' => 'siti@example.com',
+            'password' => 'password123',
+            'role' => 'pengunjung',
+        ])->assertStatus(201)->assertJsonPath('data.role', 'pengunjung');
+
+        $this->postJson('/api/login', [
+            'email' => 'siti@example.com',
+            'password' => 'password123',
+            'role' => 'penghuni',
+        ])->assertStatus(403);
+
+        $this->postJson('/api/login', [
+            'email' => 'siti@example.com',
+            'password' => 'password123',
+            'role' => 'pengunjung',
+        ])->assertStatus(200)->assertJsonPath('user.role', 'pengunjung');
+
+        $this->get('/pengunjung/dashboard')->assertStatus(200);
+        $this->get('/user/dashboard')->assertStatus(403);
+        $this->get('/user/tagihan')->assertStatus(403);
         $this->get('/dashboard')->assertStatus(403);
+        $this->postJson('/api/logout')->assertStatus(200);
+
+        // Penghuni is forbidden from admin & pengunjung pages
+        $this->postJson('/api/login', [
+            'email' => 'budi@example.com',
+            'password' => 'password123',
+            'role' => 'penghuni',
+        ])->assertStatus(200);
+
+        $this->get('/dashboard')->assertStatus(403);
+        $this->get('/residents')->assertStatus(403);
+        $this->get('/pengunjung/dashboard')->assertStatus(403);
         $this->get('/settings')->assertStatus(403);
 
         // Logout clears session
@@ -196,13 +255,17 @@ class OmahAmahSystemTest extends TestCase
 
         $this->actingAs($admin);
 
-        foreach (['/dashboard', '/rooms', '/facilities', '/information', '/laundry', '/chatbot', '/questions', '/settings'] as $page) {
+        foreach (['/dashboard', '/rooms', '/facilities', '/information', '/laundry', '/chatbot', '/questions', '/residents', '/settings'] as $page) {
             $response = $this->get($page);
             $response->assertStatus(200);
             $response->assertDontSee('css/rooms.css', false);
             $response->assertDontSee('/api/kost-profile', false);
             $response->assertDontSee("url('/welcome')", false);
         }
+
+        $this->get('/residents')
+            ->assertSee('Penghuni &amp; Layanan', false)
+            ->assertSee('/api/admin/residents/overview', false);
 
         $this->get('/settings')
             ->assertSee('Kata Sandi Saat Ini')
@@ -214,16 +277,58 @@ class OmahAmahSystemTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $penghuni = $this->createPenghuni();
+        $pengunjung = $this->createPenghuni([
+            'name' => 'Calon Penghuni',
+            'email' => 'pengunjung.view@omahamah.com',
+            'role' => 'pengunjung',
+        ]);
+        $this->actingAs($pengunjung);
+
+        $this->get('/pengunjung/dashboard')
+            ->assertStatus(200)
+            ->assertSee('Dashboard Pengunjung')
+            ->assertSee('Keluar')
+            ->assertSee($pengunjung->name)
+            ->assertDontSee('Tagihan &amp; Laundry', false);
+
+        $this->get('/pengunjung/rooms')
+            ->assertStatus(200)
+            ->assertSee('/pengunjung/rooms/standard');
+
+        $this->get('/pengunjung/rooms/standard')
+            ->assertStatus(200)
+            ->assertSee('Kamar Standard');
+
+        $this->get('/pengunjung/profile')
+            ->assertStatus(200)
+            ->assertSee($pengunjung->email);
+
+        $penghuni = User::where('email', 'penghuni@omahamah.com')->firstOrFail();
         $this->actingAs($penghuni);
 
         $this->get('/user/dashboard')
             ->assertStatus(200)
+            ->assertSee('Dashboard Penghuni')
+            ->assertSee('Kamar Saya')
+            ->assertSee('Tagihan &amp; Laundry', false)
+            ->assertSee('Lapor Keluhan')
             ->assertSee('Profil Saya')
             ->assertSee('Keluar')
             ->assertSee($penghuni->name)
             ->assertSee('/api/profile', false)
             ->assertDontSee('/api/kost-profile', false);
+
+        $this->get('/user/tagihan')
+            ->assertStatus(200)
+            ->assertSee('Tagihan Sewa Kost')
+            ->assertSee('Tracking Laundry Saya')
+            ->assertSee('Keluar');
+
+        $this->get('/user/keluhan')
+            ->assertStatus(200)
+            ->assertSee('Keluhan Fasilitas')
+            ->assertSee('Riwayat Keluhan Saya')
+            ->assertSee('Keluar');
 
         $this->get('/user/informasi-kost')
             ->assertStatus(200)
@@ -737,5 +842,121 @@ class OmahAmahSystemTest extends TestCase
         );
 
         $this->assertSame('api/login', $request->path());
+    }
+
+    public function test_three_role_resident_and_admin_workflow_end_to_end(): void
+    {
+        Storage::fake('public');
+        $this->seed(DatabaseSeeder::class);
+
+        $admin = $this->createAdmin();
+        $visitor = $this->createPenghuni([
+            'name' => 'Calon Jadi Penghuni',
+            'email' => 'calon.penghuni@omahamah.com',
+            'role' => 'pengunjung',
+        ]);
+        $otherResident = $this->createPenghuni([
+            'name' => 'Penghuni Lain',
+            'email' => 'lain@omahamah.com',
+            'role' => 'penghuni',
+        ]);
+
+        // Visitor gets 403 on resident APIs
+        $this->actingAs($visitor)->getJson('/api/resident/dashboard-summary')->assertStatus(403);
+
+        // Admin configures resident Wi-Fi; public /api/profile hides Wi-Fi password
+        $this->actingAs($admin)
+            ->putJson('/api/admin/wifi', [
+                'wifi_name' => 'OmahAmah_Pro',
+                'wifi_password' => 'rahasia99',
+            ])->assertStatus(200);
+
+        $publicProfile = $this->getJson('/api/profile')->assertStatus(200)->json('data');
+        $this->assertArrayNotHasKey('wifi_password', $publicProfile);
+
+        // Admin assigns visitor to room -> role upgrades to penghuni automatically
+        $roomId = DB::table('rooms')->where('slug', 'standard')->value('id');
+        $this->actingAs($admin)->postJson('/api/admin/tenancies', [
+            'user_id' => $visitor->id,
+            'room_id' => $roomId,
+            'room_number' => 'A05',
+            'start_date' => '2026-11-01',
+            'due_date' => '2026-12-01',
+            'monthly_rent' => 950000,
+        ])->assertStatus(201);
+
+        $visitor->refresh();
+        $this->assertSame('penghuni', $visitor->role);
+
+        // Admin creates bill & announcement
+        $paymentId = $this->actingAs($admin)->postJson('/api/admin/payments', [
+            'user_id' => $visitor->id,
+            'billing_month' => 'Desember 2026',
+            'amount' => 950000,
+            'due_date' => '2026-12-01',
+        ])->assertStatus(201)->json('data.id');
+
+        $annId = $this->actingAs($admin)->postJson('/api/admin/announcements', [
+            'category' => 'umum',
+            'title' => 'Perbaikan Pompa Air',
+            'content' => 'Pompa air akan diperiksa pukul 10.00 WIB.',
+        ])->assertStatus(201)->json('data.id');
+
+        // Resident reads Wi-Fi and summary
+        $this->actingAs($visitor)->getJson('/api/resident/dashboard-summary')
+            ->assertStatus(200)
+            ->assertJsonPath('data.tenancy.room_number', 'A05')
+            ->assertJsonPath('data.wifi.wifi_password', 'rahasia99');
+
+        // Resident uploads payment proof; another resident cannot access/submit proof
+        $proofFile = UploadedFile::fake()->image('bukti.jpg', 400, 400);
+        $this->actingAs($otherResident)->postJson("/api/resident/payments/{$paymentId}/proof", [
+            'payment_method' => 'Transfer Bank',
+        ])->assertStatus(404);
+
+        $this->actingAs($visitor)->post("/api/resident/payments/{$paymentId}/proof", [
+            'payment_method' => 'Transfer Bank',
+            'proof_file' => $proofFile,
+        ])->assertStatus(200);
+
+        $this->assertDatabaseHas('resident_payments', [
+            'id' => $paymentId,
+            'status' => 'menunggu_verifikasi',
+        ]);
+
+        // Resident submits complaint & laundry order
+        $complaintId = $this->actingAs($visitor)->post('/api/resident/complaints', [
+            'category' => 'fasilitas',
+            'title' => 'Kunci pintu macet',
+            'description' => 'Kunci pintu kamar A05 sulit diputar.',
+            'photo_file' => UploadedFile::fake()->image('pintu.png', 300, 300),
+        ])->assertStatus(201)->json('data.id');
+
+        $laundryId = $this->actingAs($visitor)->postJson('/api/resident/laundry-orders', [
+            'weight_kg' => 4,
+            'notes' => 'Baju kerja dipisah',
+        ])->assertStatus(201)->json('data.id');
+
+        // Admin verifies payment, updates complaint, laundry, and overview
+        $this->actingAs($admin)->putJson("/api/admin/payments/{$paymentId}", [
+            'status' => 'lunas',
+            'admin_note' => 'Diterima',
+        ])->assertStatus(200);
+
+        $this->actingAs($admin)->putJson("/api/admin/complaints/{$complaintId}", [
+            'status' => 'selesai',
+            'admin_response' => 'Sudah diganti silinder baru.',
+        ])->assertStatus(200);
+
+        $this->actingAs($admin)->putJson("/api/admin/laundry-orders/{$laundryId}", [
+            'status' => 'siap_diambil',
+        ])->assertStatus(200);
+
+        $this->actingAs($admin)->getJson('/api/admin/residents/overview')
+            ->assertStatus(200)
+            ->assertJsonPath('success', true);
+
+        $this->actingAs($admin)->deleteJson("/api/admin/announcements/{$annId}")
+            ->assertStatus(200);
     }
 }
