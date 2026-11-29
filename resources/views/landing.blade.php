@@ -302,30 +302,6 @@
             background: var(--primary-light);
         }
 
-        /* STATISTIC */
-        .stat-section {
-            padding: 35px 0;
-            background: var(--primary);
-        }
-
-        .stat-item {
-            padding: 10px;
-            text-align: center;
-            color: white;
-        }
-
-        .stat-item h3 {
-            margin-bottom: 5px;
-            font-size: 30px;
-            font-weight: 800;
-        }
-
-        .stat-item p {
-            margin: 0;
-            color: rgba(255,255,255,.78);
-            font-size: 12px;
-        }
-
         /* FEATURES */
         .feature-card {
             height: 100%;
@@ -640,10 +616,6 @@
             .laundry-content {
                 padding: 30px 24px;
             }
-
-            .stat-item h3 {
-                font-size: 24px;
-            }
         }
     </style>
 </head>
@@ -734,34 +706,6 @@
                             <small>Informasi kamar {{ $kostProfile->name ?? 'Omah Amah' }}</small>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- STATISTIK -->
-<section class="stat-section">
-    <div class="container">
-        <div class="row g-3">
-            <div class="col-4">
-                <div class="stat-item">
-                    <h3>{{ $totalRooms ?? 21 }}</h3>
-                    <p>Total Kamar</p>
-                </div>
-            </div>
-
-            <div class="col-4">
-                <div class="stat-item">
-                    <h3>{{ $totalRoomTypes ?? 3 }}</h3>
-                    <p>Pilihan Tipe Kamar</p>
-                </div>
-            </div>
-
-            <div class="col-4">
-                <div class="stat-item">
-                    <h3>24/7</h3>
-                    <p>Akses Informasi Website</p>
                 </div>
             </div>
         </div>
