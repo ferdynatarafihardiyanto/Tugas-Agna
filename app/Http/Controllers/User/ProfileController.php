@@ -142,6 +142,6 @@ class ProfileController extends Controller
 
     private function profileRouteName(?string $role): string
     {
-        return $role === 'pengunjung' ? 'visitor.profile' : 'user.profile';
+        return 'user.profile';
     }
 }

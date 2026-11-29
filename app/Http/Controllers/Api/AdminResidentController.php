@@ -19,7 +19,7 @@ class AdminResidentController extends Controller
     public function overview()
     {
         $users = DB::table('users')
-            ->whereIn('role', ['penghuni', 'user', 'pengunjung'])
+            ->whereIn('role', ['penghuni', 'user'])
             ->select('id', 'name', 'email', 'role', 'phone', 'occupation', 'created_at')
             ->orderByDesc('id')
             ->get();
@@ -101,7 +101,7 @@ class AdminResidentController extends Controller
     }
 
     /**
-     * Ubah peran akun antara pengunjung dan penghuni oleh admin.
+     * Perbarui peran akun penghuni oleh admin.
      */
     public function updateUserRole(Request $request, int $id)
     {
@@ -114,7 +114,7 @@ class AdminResidentController extends Controller
         }
 
         $validated = $request->validate([
-            'role' => 'required|in:penghuni,pengunjung',
+            'role' => 'required|in:penghuni',
         ]);
 
         DB::table('users')

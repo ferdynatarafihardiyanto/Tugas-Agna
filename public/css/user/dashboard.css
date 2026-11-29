@@ -1738,7 +1738,7 @@ body {
 
 /* HARGA */
 
-.room-price {
+.room-card .room-price {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -1746,14 +1746,14 @@ body {
     margin-bottom: 12px;
 }
 
-.room-price strong {
+.room-card .room-price strong {
     color: #426b50;
     font-family: "Plus Jakarta Sans", sans-serif;
     font-size: 19px;
     font-weight: 800;
 }
 
-.room-price span {
+.room-card .room-price span {
     color: #929992;
     font-size: 11px;
 }
@@ -1933,6 +1933,8 @@ body {
 }
 
 .why-omah-card {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     padding: 24px 20px;
     border: 1px solid #e9eee8;
@@ -1991,10 +1993,14 @@ body {
 }
 
 .why-omah-card p {
-    margin: 0;
+    margin: 0 0 14px;
     color: #7b847c;
     font-size: 12px;
     line-height: 1.8;
+}
+
+.why-omah-card p:last-child {
+    margin-bottom: 0;
 }
 
 /* Tablet */
@@ -2329,6 +2335,136 @@ body {
         gap: 7px;
     }
 }
+
+.user-footer.user-footer-compact {
+    padding: 0 28px;
+}
+
+.user-footer.user-footer-compact .user-footer-bottom {
+    border-top: none;
+}
+
+.row .room-management-card {
+    margin-top: 0;
+}
+
+.room-table td.room-price {
+    display: table-cell;
+    vertical-align: middle;
+    margin-bottom: 0;
+    color: #172033 !important;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ========================================
+   HALAMAN LAYANAN PENGHUNI (TAGIHAN / KELUHAN)
+======================================== */
+
+.resident-panel-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    margin-top: 0;
+    padding: 26px;
+    border: 1px solid #e5ebe6;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.03);
+}
+
+.resident-panel-header {
+    margin-bottom: 20px;
+}
+
+.resident-panel-header .section-title {
+    margin: 0 0 6px;
+}
+
+.resident-panel-header p {
+    margin: 0;
+    color: #7b847c;
+    font-size: 13px;
+}
+
+.resident-panel-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.resident-form-footer {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid #edf0f5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.resident-estimate-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: #eef4fa;
+    color: #1b3d63;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.resident-feedback {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.resident-feedback.show {
+    display: flex;
+}
+
+.resident-feedback.is-success {
+    background: #e8f7ef;
+    border: 1px solid #b8e6cd;
+    color: #166534;
+}
+
+.resident-feedback.is-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.resident-table-compact {
+    min-width: 100%;
+}
+
+@media (max-width: 768px) {
+    .resident-panel-card {
+        padding: 18px;
+    }
+
+    .resident-form-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .resident-form-footer .room-btn-save {
+        width: 100%;
+    }
+}
+
 
 
 

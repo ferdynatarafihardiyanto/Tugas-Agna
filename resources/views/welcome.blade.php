@@ -102,7 +102,7 @@
     <main class="login-card">
         <div class="form-heading">
             <h1>{{ ($isAdminLogin ?? false) ? 'Login Administrator' : 'Login' }}</h1>
-            <p>{{ ($isAdminLogin ?? false) ? 'Masukan akun administrator untuk mengelola Omah Amah' : 'Masukan akun pengunjung, penghuni kost, atau administrator untuk melanjutkan' }}</p>
+            <p>{{ ($isAdminLogin ?? false) ? 'Masukan akun administrator untuk mengelola Omah Amah' : 'Masukan akun penghuni kost atau administrator untuk melanjutkan' }}</p>
         </div>
 
         <form id="loginForm" novalidate>
@@ -132,7 +132,6 @@
                     <div class="input-wrap">
                         <select id="loginRole" class="form-control" style="padding-left: 15px; height: 51px;" required>
                             <option value="penghuni">Penghuni Kost</option>
-                            <option value="pengunjung">Pengunjung / Calon Penghuni</option>
                             <option value="admin">Administrator</option>
                         </select>
                     </div>
@@ -145,7 +144,7 @@
                     <label class="form-check-label" for="remember">Ingat saya</label>
                 </div>
                 <!-- Link Lupa Kata Sandi -->
-                <a href="#" class="forgot-link" id="forgotPasswordLink">Lupa Kata Sandi.?</a>
+                <a href="#" class="forgot-link" id="forgotPasswordLink" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">Lupa Kata Sandi?</a>
             </div>
 
             <button type="submit" class="btn btn-login">Masuk Sekarang</button>
@@ -192,14 +191,6 @@
                 
                 <div class="modal-body">
                     <form id="registerForm">
-                        <div class="mb-3">
-                            <label for="regRole" class="form-label">Daftar Sebagai</label>
-                            <select class="form-control" id="regRole" required style="padding-left: 12px;">
-                                <option value="pengunjung">Pengunjung / Calon Penghuni</option>
-                                <option value="penghuni">Penghuni Kost</option>
-                            </select>
-                        </div>
-
                         <div class="mb-3">
                             <label for="regName" class="form-label">Nama Lengkap</label>
                             <input type="text" class="form-control" id="regName" placeholder="Contoh: Budi Santoso" required>
@@ -251,6 +242,44 @@
         </div>
     </div>
 
+    <!-- MODAL LUPA KATA SANDI -->
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <div style="width: 35px; height: 35px; background: #edf5ff; color: #1b3d63; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                            <i class="bi bi-key-fill"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title">Lupa Kata Sandi</h5>
+                            <small style="color: #85869a;">Masukkan email akun yang terdaftar.</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size: 12px;"></button>
+                </div>
+
+                <form id="forgotPasswordForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="forgotEmail" class="form-label">Email Terdaftar</label>
+                            <input type="email" class="form-control" id="forgotEmail" placeholder="contoh@omahamah.com" required>
+                        </div>
+
+                        <div id="forgotFeedback" class="small rounded-3 p-3" hidden></div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="font-size: 13px; padding: 8px 18px; border-radius: 8px;">Tutup</button>
+                        <button type="submit" class="btn btn-register-submit text-white" id="btnSendReset">
+                            <i class="bi bi-envelope-check me-1"></i> Kirim Tautan Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
     // Toggle Password Form Login
@@ -278,20 +307,44 @@
         }
     }
 
+    function extractApiError(payload, fallback) {
+        if (!payload) return fallback;
+        if (payload.errors && typeof payload.errors === 'object') {
+            const firstKey = Object.keys(payload.errors)[0];
+            if (firstKey && Array.isArray(payload.errors[firstKey]) && payload.errors[firstKey][0]) {
+                return payload.errors[firstKey][0];
+            }
+        }
+        return payload.message || fallback;
+    }
+
     // ==========================================
-    // LOGIKA INGAT SAYA (SIMPAN EMAIL DI BROWSER)
+    // LOGIKA INGAT SAYA (SIMPAN EMAIL, ROLE & SESSION REMEMBER)
     // ==========================================
     const rememberCheckbox = document.getElementById('remember');
     const emailInput = document.getElementById('email');
+    const loginRoleSelect = document.getElementById('loginRole');
 
-    // Saat halaman dimuat, cek apakah ada email yang diingat
-    if (localStorage.getItem('rememberedEmail')) {
-        emailInput.value = localStorage.getItem('rememberedEmail');
+    // Saat halaman dimuat, pulihkan email & peran yang diingat
+    const savedRememberEmail = localStorage.getItem('rememberedEmail');
+    const savedRememberRole = localStorage.getItem('rememberedRole');
+    if (savedRememberEmail) {
+        emailInput.value = savedRememberEmail;
+        if (loginRoleSelect && savedRememberRole && ['penghuni', 'admin'].includes(savedRememberRole)) {
+            loginRoleSelect.value = savedRememberRole;
+        }
         rememberCheckbox.checked = true;
     }
 
+    rememberCheckbox.addEventListener('change', function () {
+        if (!this.checked) {
+            localStorage.removeItem('rememberedEmail');
+            localStorage.removeItem('rememberedRole');
+        }
+    });
+
     // LOGIKA LOGIN
-    document.getElementById('loginForm').addEventListener('submit', function (event) {
+    document.getElementById('loginForm').addEventListener('submit', async function (event) {
         event.preventDefault();
         const btn = this.querySelector('button[type="submit"]');
         const errorMsg = document.getElementById('loginErrorMessage');
@@ -301,59 +354,88 @@
         btn.disabled = true;
         errorMsg.hidden = true;
 
-        const email = document.getElementById('email').value;
-        const password = document.getElementById('password').value;
-        const role = document.getElementById('loginRole').value;
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        const role = loginRoleSelect ? loginRoleSelect.value : 'admin';
+        const remember = rememberCheckbox.checked;
 
-        // Simpan / Hapus email berdasarkan centang "Ingat Saya"
-        if (rememberCheckbox.checked) {
-            localStorage.setItem('rememberedEmail', email);
-        } else {
-            localStorage.removeItem('rememberedEmail');
-        }
+        try {
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({ email: email, password: password, role: role, remember: remember })
+            });
 
-        fetch('/api/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
-            body: JSON.stringify({ email: email, password: password, role: role })
-        })
-        .then(res => res.json())
-        .then(res => {
-            if (res.success) {
+            const res = await response.json().catch(() => null);
+
+            if (response.ok && res && res.success) {
+                if (remember) {
+                    localStorage.setItem('rememberedEmail', email);
+                    localStorage.setItem('rememberedRole', role);
+                } else {
+                    localStorage.removeItem('rememberedEmail');
+                    localStorage.removeItem('rememberedRole');
+                }
+
                 sessionStorage.setItem('user_login', JSON.stringify(res.user));
-                
-                // Redirect Otomatis Sesuai Role
+
                 if (res.user.role === 'admin' || res.user.role === 'super_admin') {
                     window.location.href = '/dashboard';
-                } else if (res.user.role === 'pengunjung') {
-                    window.location.href = '/pengunjung/dashboard';
                 } else {
                     window.location.href = '/user/dashboard';
                 }
             } else {
-                errorMsg.textContent = res.message || 'Login gagal.';
+                errorMsg.textContent = extractApiError(res, 'Email atau password salah.');
                 errorMsg.hidden = false;
                 btn.textContent = originalBtnText;
                 btn.disabled = false;
             }
-        })
-        .catch(err => {
+        } catch (err) {
             console.error(err);
             errorMsg.textContent = 'Terjadi kesalahan sistem.';
             errorMsg.hidden = false;
             btn.textContent = originalBtnText;
             btn.disabled = false;
-        });
+        }
     });
 
     // ==========================================
-    // LOGIKA LUPA KATA SANDI (TERSAMBUNG KE API EMAIL)
+    // LOGIKA LUPA KATA SANDI (MODAL + API)
     // ==========================================
-    document.getElementById('forgotPasswordLink').addEventListener('click', async function(e) {
+    const forgotModalEl = document.getElementById('forgotPasswordModal');
+    const forgotEmailInput = document.getElementById('forgotEmail');
+    const forgotFeedback = document.getElementById('forgotFeedback');
+
+    forgotModalEl.addEventListener('show.bs.modal', function () {
+        forgotFeedback.hidden = true;
+        forgotFeedback.innerHTML = '';
+        if (emailInput.value.trim()) {
+            forgotEmailInput.value = emailInput.value.trim();
+        }
+    });
+
+    document.getElementById('forgotPasswordForm').addEventListener('submit', async function (e) {
         e.preventDefault();
-        
-        const email = prompt("Masukkan email yang terdaftar untuk mereset kata sandi:");
-        if (!email) return;
+        const btn = document.getElementById('btnSendReset');
+        const originalHtml = btn.innerHTML;
+        const email = forgotEmailInput.value.trim();
+
+        forgotFeedback.hidden = true;
+        forgotFeedback.innerHTML = '';
+
+        if (!email) {
+            forgotFeedback.className = 'small rounded-3 p-3 bg-danger-subtle text-danger';
+            forgotFeedback.textContent = 'Masukkan alamat email yang valid.';
+            forgotFeedback.hidden = false;
+            return;
+        }
+
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Mengirim...';
+        btn.disabled = true;
 
         try {
             const response = await fetch('/api/forgot-password', {
@@ -366,16 +448,36 @@
                 body: JSON.stringify({ email: email })
             });
 
-            const res = await response.json();
+            const res = await response.json().catch(() => null);
 
-            if (res.success) {
-                alert('Berhasil! Silakan periksa kotak masuk (Inbox) atau folder Spam di email Anda untuk tautan reset kata sandi.');
+            if (response.ok && res && res.success) {
+                forgotFeedback.className = 'small rounded-3 p-3 bg-success-subtle text-success';
+                const textEl = document.createElement('div');
+                textEl.textContent = res.message || 'Tautan reset kata sandi berhasil dikirim.';
+                forgotFeedback.appendChild(textEl);
+
+                if (res.reset_url) {
+                    const link = document.createElement('a');
+                    link.href = res.reset_url;
+                    link.className = 'btn btn-sm btn-success w-100 mt-2 fw-semibold';
+                    link.textContent = 'Buka Halaman Reset Kata Sandi →';
+                    forgotFeedback.appendChild(link);
+                }
+
+                forgotFeedback.hidden = false;
             } else {
-                alert('Gagal: ' + res.message);
+                forgotFeedback.className = 'small rounded-3 p-3 bg-danger-subtle text-danger';
+                forgotFeedback.textContent = extractApiError(res, 'Gagal mengirim tautan reset kata sandi.');
+                forgotFeedback.hidden = false;
             }
         } catch (err) {
             console.error(err);
-            alert('Terjadi kesalahan sistem saat mengirim email.');
+            forgotFeedback.className = 'small rounded-3 p-3 bg-danger-subtle text-danger';
+            forgotFeedback.textContent = 'Terjadi kesalahan sistem saat mengirim permintaan.';
+            forgotFeedback.hidden = false;
+        } finally {
+            btn.innerHTML = originalHtml;
+            btn.disabled = false;
         }
     });
 
@@ -385,7 +487,7 @@
         const msg = document.getElementById('registerMessage');
         const originalBtnText = btn.innerHTML;
 
-        const role = document.getElementById('regRole') ? document.getElementById('regRole').value : 'penghuni';
+        const role = 'penghuni';
         const name = document.getElementById('regName').value;
         const email = document.getElementById('regEmail').value;
         const confirmEmail = document.getElementById('regConfirmEmail').value;

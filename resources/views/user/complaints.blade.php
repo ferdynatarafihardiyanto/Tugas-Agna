@@ -45,15 +45,17 @@
             </a>
         </header>
 
-        <div class="row g-3 mb-4">
+        <div id="complaintFeedback" class="resident-feedback" role="status"></div>
+
+        <div class="row g-4 align-items-stretch mb-4">
             <div class="col-lg-5">
-                <section class="content-card room-detail-card h-100">
-                    <div class="room-detail-header">
+                <section class="resident-panel-card">
+                    <div class="resident-panel-header">
                         <h2 class="section-title">Buat Laporan Baru</h2>
                         <p>Sertakan detail kendala dan foto bila perlu.</p>
                     </div>
 
-                    <form id="complaintForm" class="room-detail-form">
+                    <form id="complaintForm" class="resident-panel-form">
                         <div class="room-form-group mb-3">
                             <label for="compCategory">Kategori Kendala</label>
                             <select id="compCategory" class="room-form-control" required>
@@ -80,7 +82,7 @@
                             <input type="file" id="compPhoto" class="room-form-control" accept="image/jpeg,image/png,image/jpg">
                         </div>
 
-                        <div class="room-form-actions">
+                        <div class="resident-form-footer justify-content-end">
                             <button type="submit" class="room-btn-save" id="btnSendComplaint">
                                 <i class="bi bi-send"></i> Kirim Laporan
                             </button>
@@ -90,16 +92,14 @@
             </div>
 
             <div class="col-lg-7">
-                <section class="content-card room-management-card h-100">
-                    <div class="room-management-header">
-                        <div class="room-management-heading">
-                            <h2 class="section-title">Riwayat Keluhan Saya</h2>
-                            <p>Pantau tindak lanjut dari pengelola Omah Amah.</p>
-                        </div>
+                <section class="resident-panel-card">
+                    <div class="resident-panel-header">
+                        <h2 class="section-title">Riwayat Keluhan Saya</h2>
+                        <p>Pantau tindak lanjut dari pengelola Omah Amah.</p>
                     </div>
 
                     <div class="room-table-wrapper">
-                        <table class="room-table" style="min-width: 600px;">
+                        <table class="room-table resident-table-compact" style="min-width: 540px;">
                             <thead>
                                 <tr>
                                     <th>Tanggal</th>
@@ -118,7 +118,7 @@
             </div>
         </div>
 
-        <footer class="user-footer">
+        <footer class="user-footer user-footer-compact">
             <div class="user-footer-bottom">
                 <p>&copy; {{ date('Y') }} Omah Amah. Seluruh hak cipta dilindungi.</p>
                 <span>Dibuat dengan <i class="bi bi-heart-fill"></i> untuk kenyamananmu</span>
@@ -134,10 +134,28 @@
             return String(value ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
         }
 
+        function showFeedback(message, isError = false) {
+            const box = document.getElementById('complaintFeedback');
+            box.textContent = message;
+            box.className = `resident-feedback show ${isError ? 'is-error' : 'is-success'}`;
+            setTimeout(() => box.classList.remove('show'), 4500);
+        }
+
         function complaintBadge(status) {
             if (status === 'selesai') return '<span class="room-status status-available"><span></span>Selesai</span>';
             if (status === 'diproses') return '<span class="room-status status-occupied"><span></span>Diproses</span>';
             return '<span class="room-status status-repair"><span></span>Baru</span>';
+        }
+
+        function categoryLabel(cat) {
+            const map = {
+                fasilitas: 'Fasilitas Kamar',
+                listrik_air: 'Listrik & Air',
+                kebersihan: 'Kebersihan',
+                keamanan: 'Keamanan',
+                lainnya: 'Lainnya',
+            };
+            return map[cat] || esc(cat);
         }
 
         function loadComplaints() {
@@ -158,7 +176,7 @@
                                 <div style="font-size:12px;color:#64748b;margin-top:4px;">${esc(c.description)}</div>
                                 ${c.photo_url ? `<a href="${esc(c.photo_url)}" target="_blank" rel="noopener" style="font-size:12px;">Lihat Foto</a>` : ''}
                             </td>
-                            <td><span class="room-type">${esc(c.category)}</span></td>
+                            <td><span class="room-type">${categoryLabel(c.category)}</span></td>
                             <td>${complaintBadge(c.status)}</td>
                             <td>${esc(c.admin_response || 'Menunggu tanggapan pengelola')}</td>
                         </tr>
@@ -183,9 +201,10 @@
             const data = await res.json();
             if (res.ok && data.success) {
                 document.getElementById('complaintForm').reset();
+                showFeedback('Laporan keluhan berhasil dikirim.');
                 loadComplaints();
             } else {
-                alert(data.message || 'Gagal mengirim laporan.');
+                showFeedback(data.message || 'Gagal mengirim keluhan.', true);
             }
         });
 

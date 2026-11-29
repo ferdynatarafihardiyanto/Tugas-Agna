@@ -17,7 +17,7 @@
 <body>
 
     @php
-        $routeGroup = (($isVisitorMode ?? false) || request()->is('pengunjung*') || (auth()->user()?->role === 'pengunjung')) ? 'visitor' : 'user';
+        $routeGroup = (($isVisitorMode ?? false) || request()->is('pengunjung*')) ? 'visitor' : 'user';
     @endphp
 
     @include('user_partials.sidebar')
@@ -145,7 +145,7 @@
                     <span class="room-availability-dot {{ $statusDotClass }}"></span>
                     <span>{{ $statusLabel }}</span>
                 </div>
-                <a href="{{ url('/user/chatbot') }}" class="room-ask-ai-button">
+                <a href="{{ route($routeGroup . '.chatbot') }}" class="room-ask-ai-button">
                     <i class="bi bi-robot"></i> Tanyakan Kamar Ini ke AI <i class="bi bi-arrow-up-right"></i>
                 </a>
                 <p class="room-rental-note">

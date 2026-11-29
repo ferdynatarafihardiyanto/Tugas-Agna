@@ -52,7 +52,7 @@
 <body>
 
     @php
-        $isVisitor = ($isVisitorMode ?? false) || request()->is('pengunjung*') || (auth()->user()?->role === 'pengunjung');
+        $isVisitor = ($isVisitorMode ?? false) || request()->is('pengunjung*');
         $routeGroup = $isVisitor ? 'visitor' : 'user';
         $resData = $residentSummary ?? [];
         $tenancy = $resData['tenancy'] ?? null;
@@ -102,7 +102,7 @@
 
             <!-- PROFIL PENGGUNA -->
             @auth
-                <a href="{{ route($routeGroup . '.profile') }}"
+                <a href="{{ in_array(auth()->user()->role, ['admin', 'super_admin'], true) ? route('dashboard') : route('user.profile') }}"
                    class="profile"
                    style="text-decoration:none; color:inherit; cursor:pointer;">
 
@@ -125,7 +125,7 @@
 
                     <div class="profile-details">
                         <div class="profile-name">{{ auth()->user()->name }}</div>
-                        <div class="profile-role">{{ $isVisitor ? 'Pengunjung Omah Amah' : 'Penghuni Omah Amah' }}</div>
+                        <div class="profile-role">{{ in_array(auth()->user()->role, ['admin', 'super_admin'], true) ? 'Administrator' : 'Penghuni Omah Amah' }}</div>
                     </div>
                 </a>
             @else
@@ -695,12 +695,12 @@
 
                     <a href="{{ route($routeGroup . '.chatbot') }}">Chatbot AI</a>
 
-                    @auth
-                        <a href="{{ route($routeGroup . '.profile') }}">
+                    @if(auth()->check() && in_array(auth()->user()->role, ['penghuni', 'user'], true))
+                        <a href="{{ route('user.profile') }}">
                             <i class="bi bi-person-circle"></i>
                             Profil Saya
                         </a>
-                    @endauth
+                    @endif
 
                 </div>
 

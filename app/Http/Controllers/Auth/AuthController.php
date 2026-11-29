@@ -18,7 +18,8 @@ class AuthController extends Controller
         $request->validate([
             'email'    => 'required|email',
             'password' => 'required',
-            'role'     => 'nullable|string',
+            'role'     => 'nullable|in:penghuni,admin',
+            'remember' => 'nullable|boolean',
         ]);
 
         $user = User::where('email', $request->email)->first();
@@ -45,10 +46,10 @@ class AuthController extends Controller
             ], 403);
         }
 
-        if ($request->role === 'pengunjung' && $user->role !== 'pengunjung') {
+        if (!in_array($user->role, ['admin', 'super_admin', 'penghuni', 'user'], true)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akun ini bukan akun pengunjung.',
+                'message' => 'Peran akun ini tidak memiliki akses login.',
             ], 403);
         }
 

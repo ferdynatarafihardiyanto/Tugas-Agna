@@ -209,15 +209,6 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
-            User::firstOrCreate(
-                ['email' => 'pengunjung@omahamah.com'],
-                [
-                    'name' => 'Pengunjung Demo',
-                    'password' => Hash::make($demoPassword),
-                    'role' => 'pengunjung',
-                ]
-            );
-
             if (DB::table('announcements')->count() === 0) {
                 DB::table('announcements')->insert([
                     [

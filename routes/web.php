@@ -34,11 +34,11 @@ Route::get('/login', function () {
             return redirect()->route('dashboard');
         }
 
-        if ($role === 'pengunjung') {
-            return redirect()->route('visitor.dashboard');
+        if (in_array($role, ['penghuni', 'user'], true)) {
+            return redirect()->route('user.dashboard');
         }
 
-        return redirect()->route('user.dashboard');
+        return redirect()->route('visitor.dashboard');
     }
 
     return view('welcome', ['isAdminLogin' => false]);
@@ -208,20 +208,6 @@ Route::prefix('pengunjung')
 
         Route::view('/chatbot', 'user.chatbot', ['isVisitorMode' => true])
             ->name('chatbot');
-
-        Route::middleware(['auth', 'role:pengunjung'])->group(function () {
-            Route::get('/profile', [ProfileController::class, 'index'])
-                ->name('profile');
-
-            Route::patch('/profile', [ProfileController::class, 'update'])
-                ->name('profile.update');
-
-            Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
-                ->name('profile.photo');
-
-            Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
-                ->name('profile.password');
-        });
     });
 
 

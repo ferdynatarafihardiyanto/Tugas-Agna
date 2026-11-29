@@ -26,15 +26,15 @@
             display: flex; flex-direction: column; max-height: 90vh;
         }
         .custom-modal-header {
-            padding: 20px 25px; border-bottom: 1px solid #edf0f5;
+            padding: 20px 24px; border-bottom: 1px solid #edf0f5;
             display: flex; justify-content: space-between; align-items: center;
         }
-        .custom-modal-header h3 { margin: 0; font-size: 18px; font-weight: 700; color: #1d2939; }
-        .custom-modal-close { background: none; border: none; font-size: 20px; color: #667085; cursor: pointer; }
-        .custom-modal-body { padding: 25px; overflow-y: auto; }
+        .custom-modal-header h3 { margin: 0; font-size: 17px; font-weight: 700; color: #1d2939; }
+        .custom-modal-close { background: none; border: none; font-size: 18px; color: #667085; cursor: pointer; }
+        .custom-modal-body { padding: 24px; overflow-y: auto; }
         .custom-modal-footer {
-            padding: 15px 25px; border-top: 1px solid #edf0f5;
-            display: flex; justify-content: flex-end; gap: 12px;
+            padding: 16px 24px; border-top: 1px solid #edf0f5;
+            display: flex; justify-content: flex-end; gap: 10px;
         }
     </style>
 </head>
@@ -69,17 +69,17 @@
             </a>
         </header>
 
+        <div id="billingFeedback" class="resident-feedback" role="status"></div>
+
         <!-- TAGIHAN SEWA BULANAN -->
-        <section class="content-card room-management-card mb-4">
-            <div class="room-management-header">
-                <div class="room-management-heading">
-                    <h2 class="section-title">Tagihan Sewa Kost</h2>
-                    <p>Riwayat tagihan bulanan dan status konfirmasi pembayaran.</p>
-                </div>
+        <section class="resident-panel-card mb-4" style="height: auto;">
+            <div class="resident-panel-header">
+                <h2 class="section-title">Tagihan Sewa Kost</h2>
+                <p>Riwayat tagihan bulanan dan status konfirmasi pembayaran.</p>
             </div>
 
             <div class="room-table-wrapper">
-                <table class="room-table">
+                <table class="room-table resident-table-compact">
                     <thead>
                         <tr>
                             <th>Periode</th>
@@ -99,15 +99,15 @@
         </section>
 
         <!-- LAYANAN LAUNDRY PENGHUNI -->
-        <div class="row g-3 mb-4">
+        <div class="row g-4 align-items-stretch mb-4">
             <div class="col-lg-5">
-                <section class="content-card room-detail-card h-100">
-                    <div class="room-detail-header">
+                <section class="resident-panel-card">
+                    <div class="resident-panel-header">
                         <h2 class="section-title">Ajukan Laundry Kiloan</h2>
                         <p id="laundryRateText">Tarif layanan laundry penghuni Omah Amah.</p>
                     </div>
 
-                    <form id="laundryOrderForm" class="room-detail-form">
+                    <form id="laundryOrderForm" class="resident-panel-form">
                         <div class="room-form-group mb-3">
                             <label for="orderWeightKg">Perkiraan Berat (Kg)</label>
                             <input type="number" step="0.5" min="1" max="50" id="orderWeightKg" class="room-form-control" value="3" required>
@@ -118,9 +118,11 @@
                             <textarea id="orderNotes" class="room-form-control" rows="3" placeholder="Contoh: pisahkan pakaian putih, ambil di depan kamar B01"></textarea>
                         </div>
 
-                        <p class="room-form-note" id="laundryEstimateSummary">Estimasi biaya: -</p>
-
-                        <div class="room-form-actions">
+                        <div class="resident-form-footer">
+                            <div class="resident-estimate-pill" id="laundryEstimateSummary">
+                                <i class="bi bi-calculator"></i>
+                                <span>Estimasi: -</span>
+                            </div>
                             <button type="submit" class="room-btn-save" id="btnSubmitLaundry">
                                 <i class="bi bi-basket2-fill"></i> Kirim Permintaan Laundry
                             </button>
@@ -130,16 +132,14 @@
             </div>
 
             <div class="col-lg-7">
-                <section class="content-card room-management-card h-100">
-                    <div class="room-management-header">
-                        <div class="room-management-heading">
-                            <h2 class="section-title">Tracking Laundry Saya</h2>
-                            <p>Pantau progres cucian yang sedang berlangsung.</p>
-                        </div>
+                <section class="resident-panel-card">
+                    <div class="resident-panel-header">
+                        <h2 class="section-title">Tracking Laundry Saya</h2>
+                        <p>Pantau progres cucian yang sedang berlangsung.</p>
                     </div>
 
                     <div class="room-table-wrapper">
-                        <table class="room-table" style="min-width: 560px;">
+                        <table class="room-table resident-table-compact" style="min-width: 500px;">
                             <thead>
                                 <tr>
                                     <th>Tanggal</th>
@@ -158,7 +158,7 @@
             </div>
         </div>
 
-        <footer class="user-footer">
+        <footer class="user-footer user-footer-compact">
             <div class="user-footer-bottom">
                 <p>&copy; {{ date('Y') }} Omah Amah. Seluruh hak cipta dilindungi.</p>
                 <span>Dibuat dengan <i class="bi bi-heart-fill"></i> untuk kenyamananmu</span>
@@ -178,15 +178,15 @@
                 <div class="custom-modal-body">
                     <div class="mb-3">
                         <label class="form-label" style="font-size:13px;font-weight:600;">Metode Pembayaran</label>
-                        <select id="proofMethod" class="form-control" required>
+                        <select id="proofMethod" class="room-form-control" required>
                             <option value="Transfer Bank">Transfer Bank</option>
                             <option value="QRIS">QRIS</option>
                             <option value="Tunai ke Pengelola">Tunai ke Pengelola</option>
                         </select>
                     </div>
-                    <div class="mb-3">
+                    <div class="mb-1">
                         <label class="form-label" style="font-size:13px;font-weight:600;">Upload Bukti Transfer (JPG/PNG, maks 5 MB)</label>
-                        <input type="file" id="proofFile" class="form-control" accept="image/jpeg,image/png,image/jpg">
+                        <input type="file" id="proofFile" class="room-form-control" accept="image/jpeg,image/png,image/jpg">
                     </div>
                 </div>
                 <div class="custom-modal-footer">
@@ -210,6 +210,13 @@
             return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
         }
 
+        function showFeedback(message, isError = false) {
+            const box = document.getElementById('billingFeedback');
+            box.textContent = message;
+            box.className = `resident-feedback show ${isError ? 'is-error' : 'is-success'}`;
+            setTimeout(() => box.classList.remove('show'), 4500);
+        }
+
         function paymentBadge(status) {
             if (status === 'lunas') return '<span class="room-status status-available"><span></span>Lunas</span>';
             if (status === 'menunggu_verifikasi') return '<span class="room-status status-occupied"><span></span>Menunggu Verifikasi</span>';
@@ -230,8 +237,10 @@
 
         function updateLaundryEstimate() {
             const w = Number(document.getElementById('orderWeightKg').value || 0);
-            document.getElementById('laundryEstimateSummary').textContent =
-                w > 0 ? `Estimasi biaya: ${formatRupiah(w * laundryPricePerKg)}` : 'Estimasi biaya: -';
+            const target = document.querySelector('#laundryEstimateSummary span');
+            if (target) {
+                target.textContent = w > 0 ? `Estimasi biaya: ${formatRupiah(w * laundryPricePerKg)}` : 'Estimasi biaya: -';
+            }
         }
 
         function loadPayments() {
@@ -250,7 +259,7 @@
                             : (p.admin_note ? esc(p.admin_note) : '-');
                         const canPay = p.status === 'belum_lunas' || p.status === 'ditolak';
                         const actionBtn = canPay
-                            ? `<button type="button" class="room-btn-save" style="padding:7px 12px;font-size:12px;" onclick="openProofModal(${p.id})">Konfirmasi Bayar</button>`
+                            ? `<button type="button" class="room-btn-save" style="min-height:36px;padding:7px 14px;font-size:12px;white-space:nowrap;" onclick="openProofModal(${p.id})">Konfirmasi Bayar</button>`
                             : '<span style="font-size:12px;color:#64748b;">Tercatat</span>';
                         return `
                             <tr>
@@ -259,7 +268,7 @@
                                 <td>${esc(p.due_date)}</td>
                                 <td>${esc(p.payment_method || '-')}</td>
                                 <td>${paymentBadge(p.status)}</td>
-                                <td>${proofLink}${p.admin_note && p.proof_url ? '<br><small>' + esc(p.admin_note) + '</small>' : ''}</td>
+                                <td>${proofLink}${p.admin_note && p.proof_url ? '<br><small style="color:#64748b;">' + esc(p.admin_note) + '</small>' : ''}</td>
                                 <td>${actionBtn}</td>
                             </tr>`;
                     }).join('');
@@ -320,9 +329,10 @@
             const data = await res.json();
             if (res.ok && data.success) {
                 closeProofModal();
+                showFeedback('Konfirmasi pembayaran berhasil dikirim. Menunggu verifikasi admin.');
                 loadPayments();
             } else {
-                alert(data.message || 'Gagal mengirim konfirmasi.');
+                showFeedback(data.message || 'Gagal mengirim konfirmasi.', true);
             }
         });
 
@@ -341,9 +351,10 @@
             const data = await res.json();
             if (res.ok && data.success) {
                 document.getElementById('orderNotes').value = '';
+                showFeedback('Permintaan laundry berhasil dikirim.');
                 loadLaundry();
             } else {
-                alert(data.message || 'Gagal mengirim permintaan laundry.');
+                showFeedback(data.message || 'Gagal mengirim permintaan laundry.', true);
             }
         });
 

@@ -15,7 +15,7 @@
 <body>
 
     @php
-        $routeGroup = (($isVisitorMode ?? false) || request()->is('pengunjung*') || (auth()->user()?->role === 'pengunjung')) ? 'visitor' : 'user';
+        $routeGroup = (($isVisitorMode ?? false) || request()->is('pengunjung*')) ? 'visitor' : 'user';
     @endphp
 
     @include('user_partials.sidebar')

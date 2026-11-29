@@ -4,11 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -46,7 +48,7 @@ class OmahAmahSystemTest extends TestCase
         $this->assertDatabaseHas('laundry_services', ['id' => 1, 'service_name' => 'Laundry Kiloan Omah Amah']);
         $this->assertDatabaseHas('admin_profiles', ['id' => 1]);
         $this->assertDatabaseHas('notification_settings', ['id' => 1]);
-        $this->assertDatabaseHas('users', ['email' => 'pengunjung@omahamah.com', 'role' => 'pengunjung']);
+        $this->assertDatabaseMissing('users', ['email' => 'pengunjung@omahamah.com']);
         $this->assertDatabaseHas('users', ['email' => 'penghuni@omahamah.com', 'role' => 'penghuni']);
         $this->assertSame(3, DB::table('rooms')->count());
         $this->assertSame(12, DB::table('facilities')->count());
@@ -87,7 +89,7 @@ class OmahAmahSystemTest extends TestCase
         $this->get('/login')
             ->assertStatus(200)
             ->assertSee('Penghuni Kost')
-            ->assertSee('Pengunjung / Calon Penghuni')
+            ->assertDontSee('Pengunjung / Calon Penghuni')
             ->assertSee('Administrator')
             ->assertSee('Daftar Akun Penghuni');
 
@@ -113,12 +115,13 @@ class OmahAmahSystemTest extends TestCase
             '/user/rooms/standard',
             '/user/chatbot',
             '/user/profile',
-            '/pengunjung/profile',
         ];
 
         foreach ($protectedRoutes as $uri) {
             $this->get($uri)->assertRedirect('/login');
         }
+
+        $this->get('/pengunjung/profile')->assertStatus(404);
     }
 
     public function test_registration_login_role_validation_and_logout_flow(): void
@@ -160,13 +163,23 @@ class OmahAmahSystemTest extends TestCase
             'role' => 'penghuni',
         ])->assertStatus(403);
 
-        // Penghuni login creates session and can access user pages
-        $this->postJson('/api/login', [
+        // Penghuni login with remember=true sets remember_token & persistent cookie
+        $budi = User::where('email', 'budi@example.com')->firstOrFail();
+        $this->assertNull($budi->remember_token);
+
+        $loginResp = $this->postJson('/api/login', [
             'email' => 'budi@example.com',
             'password' => 'password123',
             'role' => 'penghuni',
+            'remember' => true,
         ])->assertStatus(200)
           ->assertJsonPath('user.role', 'penghuni');
+
+        $budi->refresh();
+        $this->assertNotNull($budi->remember_token);
+        $hasRememberCookie = collect($loginResp->headers->getCookies())
+            ->contains(fn ($cookie) => str_starts_with($cookie->getName(), 'remember_web_'));
+        $this->assertTrue($hasRememberCookie);
 
         $this->assertAuthenticated();
         $this->get('/user/dashboard')
@@ -181,33 +194,21 @@ class OmahAmahSystemTest extends TestCase
             'role' => 'admin',
         ])->assertStatus(422);
 
-        // Register pengunjung role and enforce strict role separation
+        // Registration rejects deprecated pengunjung role & admin escalation
         $this->postJson('/api/register', [
-            'name' => 'Siti Pengunjung',
+            'name' => 'Siti Lama',
             'email' => 'siti@example.com',
             'password' => 'password123',
             'role' => 'pengunjung',
-        ])->assertStatus(201)->assertJsonPath('data.role', 'pengunjung');
+        ])->assertStatus(422);
 
         $this->postJson('/api/login', [
-            'email' => 'siti@example.com',
-            'password' => 'password123',
-            'role' => 'penghuni',
-        ])->assertStatus(403);
-
-        $this->postJson('/api/login', [
-            'email' => 'siti@example.com',
+            'email' => 'budi@example.com',
             'password' => 'password123',
             'role' => 'pengunjung',
-        ])->assertStatus(200)->assertJsonPath('user.role', 'pengunjung');
+        ])->assertStatus(422);
 
-        $this->get('/pengunjung/dashboard')->assertStatus(200);
-        $this->get('/user/dashboard')->assertStatus(403);
-        $this->get('/user/tagihan')->assertStatus(403);
-        $this->get('/dashboard')->assertStatus(403);
-        $this->postJson('/api/logout')->assertStatus(200);
-
-        // Penghuni is forbidden from admin & pengunjung pages
+        // Penghuni is forbidden from admin pages while public visitor catalog stays open
         $this->postJson('/api/login', [
             'email' => 'budi@example.com',
             'password' => 'password123',
@@ -275,6 +276,8 @@ class OmahAmahSystemTest extends TestCase
 
         $this->get('/residents')
             ->assertSee('Penghuni &amp; Layanan', false)
+            ->assertSee('Daftar Akun Penghuni')
+            ->assertDontSee('Akun Penghuni &amp; Pengunjung', false)
             ->assertSee('/api/admin/residents/overview', false);
 
         $this->get('/settings')
@@ -303,23 +306,10 @@ class OmahAmahSystemTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Kamar Standard');
 
-        $pengunjung = $this->createPenghuni([
-            'name' => 'Calon Penghuni',
-            'email' => 'pengunjung.view@omahamah.com',
-            'role' => 'pengunjung',
-        ]);
-        $this->actingAs($pengunjung);
-
-        $this->get('/pengunjung/dashboard')
+        $this->get('/pengunjung/informasi-kost')
             ->assertStatus(200)
-            ->assertSee('Dashboard Pengunjung')
-            ->assertSee('Keluar')
-            ->assertSee($pengunjung->name)
-            ->assertDontSee('Tagihan &amp; Laundry', false);
-
-        $this->get('/pengunjung/profile')
-            ->assertStatus(200)
-            ->assertSee($pengunjung->email);
+            ->assertSee('/pengunjung/rooms', false)
+            ->assertSee('/pengunjung/chatbot', false);
 
         $penghuni = User::where('email', 'penghuni@omahamah.com')->firstOrFail();
         $this->actingAs($penghuni);
@@ -760,8 +750,75 @@ class OmahAmahSystemTest extends TestCase
 
     public function test_password_reset_broker_end_to_end(): void
     {
+        Notification::fake();
+
         $user = $this->createPenghuni(['email' => 'reset@omahamah.com']);
-        $token = Password::broker('users')->createToken($user);
+
+        // Nonexistent email returns 404 Indonesian message
+        $this->postJson('/api/forgot-password', [
+            'email' => 'tidakada@omahamah.com',
+        ])->assertStatus(404)
+          ->assertJson(['success' => false]);
+
+        // Configured mail transport sends ResetPassword notification
+        $this->postJson('/api/forgot-password', [
+            'email' => 'reset@omahamah.com',
+        ])->assertStatus(200)
+          ->assertJson([
+              'success' => true,
+              'delivery_mode' => 'email',
+          ]);
+
+        Notification::assertSentTo($user, ResetPassword::class);
+
+        // Local placeholder SMTP falls back cleanly to local_preview with working reset_url
+        config([
+            'mail.default' => 'smtp',
+            'mail.mailers.smtp.host' => 'mailpit',
+            'mail.mailers.smtp.username' => null,
+        ]);
+
+        $previewResp = $this->postJson('/api/forgot-password', [
+            'email' => 'reset@omahamah.com',
+        ])->assertStatus(200)
+          ->assertJson([
+              'success' => true,
+              'delivery_mode' => 'local_preview',
+          ]);
+
+        $resetUrl = $previewResp->json('reset_url');
+        $this->assertNotEmpty($resetUrl);
+        $this->assertStringContainsString('/reset-password/', $resetUrl);
+
+        $parsedPath = parse_url($resetUrl, PHP_URL_PATH);
+        $parsedQuery = parse_url($resetUrl, PHP_URL_QUERY);
+        $token = basename((string) $parsedPath);
+
+        $this->get($parsedPath . '?' . $parsedQuery)
+            ->assertStatus(200)
+            ->assertSee($token)
+            ->assertSee('reset@omahamah.com');
+
+        // Production without SMTP configured never leaks reset_url and returns 503
+        $originalEnv = app()->environment();
+        app()->instance('env', 'production');
+        try {
+            $this->postJson('/api/forgot-password', [
+                'email' => 'reset@omahamah.com',
+            ])->assertStatus(503)
+              ->assertJsonMissingPath('reset_url');
+        } finally {
+            app()->instance('env', $originalEnv);
+        }
+
+        // Invalid token returns Indonesian error
+        $this->postJson('/api/reset-password', [
+            'token' => 'invalid-token',
+            'email' => 'reset@omahamah.com',
+            'password' => 'brandnewpass123',
+            'password_confirmation' => 'brandnewpass123',
+        ])->assertStatus(400)
+          ->assertJson(['success' => false]);
 
         $this->postJson('/api/reset-password', [
             'token' => $token,
@@ -862,16 +919,16 @@ class OmahAmahSystemTest extends TestCase
         $this->assertSame('api/login', $request->path());
     }
 
-    public function test_three_role_resident_and_admin_workflow_end_to_end(): void
+    public function test_resident_and_admin_workflow_end_to_end(): void
     {
         Storage::fake('public');
         $this->seed(DatabaseSeeder::class);
 
         $admin = $this->createAdmin();
-        $visitor = $this->createPenghuni([
-            'name' => 'Calon Jadi Penghuni',
-            'email' => 'calon.penghuni@omahamah.com',
-            'role' => 'pengunjung',
+        $resident = $this->createPenghuni([
+            'name' => 'Penghuni Baru',
+            'email' => 'baru.penghuni@omahamah.com',
+            'role' => 'penghuni',
         ]);
         $otherResident = $this->createPenghuni([
             'name' => 'Penghuni Lain',
@@ -879,8 +936,8 @@ class OmahAmahSystemTest extends TestCase
             'role' => 'penghuni',
         ]);
 
-        // Visitor gets 403 on resident APIs
-        $this->actingAs($visitor)->getJson('/api/resident/dashboard-summary')->assertStatus(403);
+        // Unauthenticated requests get 401 on resident APIs
+        $this->getJson('/api/resident/dashboard-summary')->assertStatus(401);
 
         // Admin configures resident Wi-Fi; public /api/profile hides Wi-Fi password
         $this->actingAs($admin)
@@ -892,10 +949,10 @@ class OmahAmahSystemTest extends TestCase
         $publicProfile = $this->getJson('/api/profile')->assertStatus(200)->json('data');
         $this->assertArrayNotHasKey('wifi_password', $publicProfile);
 
-        // Admin assigns visitor to room -> role upgrades to penghuni automatically
+        // Admin assigns resident to room
         $roomId = DB::table('rooms')->where('slug', 'standard')->value('id');
         $this->actingAs($admin)->postJson('/api/admin/tenancies', [
-            'user_id' => $visitor->id,
+            'user_id' => $resident->id,
             'room_id' => $roomId,
             'room_number' => 'A05',
             'start_date' => '2026-11-01',
@@ -903,12 +960,9 @@ class OmahAmahSystemTest extends TestCase
             'monthly_rent' => 950000,
         ])->assertStatus(201);
 
-        $visitor->refresh();
-        $this->assertSame('penghuni', $visitor->role);
-
         // Admin creates bill & announcement
         $paymentId = $this->actingAs($admin)->postJson('/api/admin/payments', [
-            'user_id' => $visitor->id,
+            'user_id' => $resident->id,
             'billing_month' => 'Desember 2026',
             'amount' => 950000,
             'due_date' => '2026-12-01',
@@ -921,7 +975,7 @@ class OmahAmahSystemTest extends TestCase
         ])->assertStatus(201)->json('data.id');
 
         // Resident reads Wi-Fi and summary
-        $this->actingAs($visitor)->getJson('/api/resident/dashboard-summary')
+        $this->actingAs($resident)->getJson('/api/resident/dashboard-summary')
             ->assertStatus(200)
             ->assertJsonPath('data.tenancy.room_number', 'A05')
             ->assertJsonPath('data.wifi.wifi_password', 'rahasia99');
@@ -932,7 +986,7 @@ class OmahAmahSystemTest extends TestCase
             'payment_method' => 'Transfer Bank',
         ])->assertStatus(404);
 
-        $this->actingAs($visitor)->post("/api/resident/payments/{$paymentId}/proof", [
+        $this->actingAs($resident)->post("/api/resident/payments/{$paymentId}/proof", [
             'payment_method' => 'Transfer Bank',
             'proof_file' => $proofFile,
         ])->assertStatus(200);
@@ -943,14 +997,14 @@ class OmahAmahSystemTest extends TestCase
         ]);
 
         // Resident submits complaint & laundry order
-        $complaintId = $this->actingAs($visitor)->post('/api/resident/complaints', [
+        $complaintId = $this->actingAs($resident)->post('/api/resident/complaints', [
             'category' => 'fasilitas',
             'title' => 'Kunci pintu macet',
             'description' => 'Kunci pintu kamar A05 sulit diputar.',
             'photo_file' => UploadedFile::fake()->image('pintu.png', 300, 300),
         ])->assertStatus(201)->json('data.id');
 
-        $laundryId = $this->actingAs($visitor)->postJson('/api/resident/laundry-orders', [
+        $laundryId = $this->actingAs($resident)->postJson('/api/resident/laundry-orders', [
             'weight_kg' => 4,
             'notes' => 'Baju kerja dipisah',
         ])->assertStatus(201)->json('data.id');

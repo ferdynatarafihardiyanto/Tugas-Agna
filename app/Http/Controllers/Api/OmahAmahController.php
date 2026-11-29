@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Services\MediaStorageService;
 use App\Services\PublicCatalogService;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
@@ -973,10 +975,10 @@ class OmahAmahController extends Controller
             'name' => 'required|string|max:100',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
-            'role' => 'nullable|in:penghuni,pengunjung',
+            'role' => 'nullable|in:penghuni',
         ]);
 
-        $role = $validated['role'] ?? 'penghuni';
+        $role = 'penghuni';
 
         $id = DB::table('users')->insertGetId([
             'name' => $validated['name'],
@@ -1004,6 +1006,42 @@ class OmahAmahController extends Controller
             'email' => 'required|email',
         ]);
 
+        if (!$this->isMailTransportReady()) {
+            if (!app()->environment('production')) {
+                $user = User::where('email', $validated['email'])->first();
+
+                if (!$user) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Email tidak terdaftar dalam sistem.'
+                    ], 404);
+                }
+
+                $token = Password::broker('users')->createToken($user);
+                $resetUrl = $request->getSchemeAndHttpHost() . route('password.reset', [
+                    'token' => $token,
+                    'email' => $user->email,
+                ], false);
+
+                Log::info('Local password reset link generated', [
+                    'email' => $user->email,
+                    'reset_url' => $resetUrl,
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'delivery_mode' => 'local_preview',
+                    'reset_url' => $resetUrl,
+                    'message' => 'Tautan reset kata sandi berhasil dibuat. Karena email lokal belum memakai SMTP, silakan klik tombol reset di bawah ini.'
+                ], 200);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Layanan email reset kata sandi belum dikonfigurasi pada server. Silakan hubungi administrator kost.'
+            ], 503);
+        }
+
         try {
             $status = Password::broker('users')->sendResetLink([
                 'email' => $validated['email'],
@@ -1012,21 +1050,24 @@ class OmahAmahController extends Controller
             if ($status === Password::RESET_LINK_SENT) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Tautan reset password berhasil dikirim. Silakan periksa email Anda.'
+                    'delivery_mode' => 'email',
+                    'message' => 'Tautan reset password berhasil dikirim. Silakan periksa inbox atau folder spam email Anda.'
                 ], 200);
             }
 
+            $httpStatus = $status === Password::INVALID_USER ? 404 : 400;
+
             return response()->json([
                 'success' => false,
-                'message' => __($status)
-            ], 400);
+                'message' => $this->translatePasswordStatus($status)
+            ], $httpStatus);
 
         } catch (\Throwable $e) {
             report($e);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Email reset gagal dikirim. Periksa konfigurasi email.'
+                'message' => 'Email reset gagal dikirim. Periksa konfigurasi email server.'
             ], 500);
         }
     }
@@ -1062,13 +1103,13 @@ class OmahAmahController extends Controller
             if ($status === Password::PASSWORD_RESET) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Password berhasil diperbarui. Silakan login menggunakan password baru.'
+                    'message' => 'Kata sandi berhasil diperbarui. Silakan login menggunakan kata sandi baru.'
                 ], 200);
             }
 
             return response()->json([
                 'success' => false,
-                'message' => __($status)
+                'message' => $this->translatePasswordStatus($status)
             ], 400);
 
         } catch (\Throwable $e) {
@@ -1076,8 +1117,41 @@ class OmahAmahController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan saat memperbarui password.'
+                'message' => 'Terjadi kesalahan saat memperbarui kata sandi.'
             ], 500);
         }
+    }
+
+    private function isMailTransportReady(): bool
+    {
+        $mailer = (string) config('mail.default');
+
+        if (in_array($mailer, ['ses', 'mailgun', 'postmark', 'sendmail', 'array'], true)) {
+            return true;
+        }
+
+        if ($mailer === 'smtp') {
+            $host = strtolower((string) config('mail.mailers.smtp.host'));
+            $username = (string) config('mail.mailers.smtp.username');
+
+            return $host !== ''
+                && !in_array($host, ['mailpit', '127.0.0.1', 'localhost'], true)
+                && $username !== ''
+                && strtolower($username) !== 'null';
+        }
+
+        return false;
+    }
+
+    private function translatePasswordStatus(string $status): string
+    {
+        return match ($status) {
+            Password::INVALID_USER => 'Email tidak terdaftar dalam sistem.',
+            Password::INVALID_TOKEN => 'Token reset kata sandi tidak valid atau sudah kedaluwarsa.',
+            Password::RESET_THROTTLED => 'Terlalu banyak permintaan. Mohon tunggu sebentar sebelum mencoba lagi.',
+            Password::RESET_LINK_SENT => 'Tautan reset password berhasil dikirim ke email Anda.',
+            Password::PASSWORD_RESET => 'Kata sandi berhasil diperbarui.',
+            default => __($status),
+        };
     }
 }

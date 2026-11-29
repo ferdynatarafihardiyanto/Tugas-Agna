@@ -1,5 +1,5 @@
 @php
-    $isVisitor = ($isVisitorMode ?? false) || request()->is('pengunjung*') || (auth()->user()?->role === 'pengunjung');
+    $isVisitor = ($isVisitorMode ?? false) || request()->is('pengunjung*');
     $routeGroup = $isVisitor ? 'visitor' : 'user';
 @endphp
 
@@ -67,15 +67,17 @@
         </a>
 
         @auth
-            <!-- MENU PROFIL SAYA -->
-            <a href="{{ route($routeGroup . '.profile') }}"
-               class="menu-link {{ request()->routeIs($routeGroup . '.profile*') ? 'active' : '' }}"
-               title="Profil Saya">
-                <span class="menu-icon">
-                    <i class="bi bi-person"></i>
-                </span>
-                <span class="menu-text">Profil Saya</span>
-            </a>
+            @if(in_array(auth()->user()->role, ['penghuni', 'user'], true))
+                <!-- MENU PROFIL SAYA -->
+                <a href="{{ route('user.profile') }}"
+                   class="menu-link {{ request()->routeIs('user.profile*') ? 'active' : '' }}"
+                   title="Profil Saya">
+                    <span class="menu-icon">
+                        <i class="bi bi-person"></i>
+                    </span>
+                    <span class="menu-text">Profil Saya</span>
+                </a>
+            @endif
 
             <!-- MENU KELUAR (LOGOUT) -->
             <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">

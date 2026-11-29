@@ -24,7 +24,7 @@
 <body>
 
     @php
-        $routeGroup = (($isVisitorMode ?? false) || request()->is('pengunjung*') || (auth()->user()?->role === 'pengunjung')) ? 'visitor' : 'user';
+        $routeGroup = (($isVisitorMode ?? false) || request()->is('pengunjung*')) ? 'visitor' : 'user';
     @endphp
 
     @include('user_partials.sidebar')
@@ -97,12 +97,12 @@
                     <p>Informasi alamat, harga, dan fasilitas dapat diperbarui sesuai data resmi pengelola kost.</p>
                 </div>
                 <div class="kost-actions">
-                    <a href="{{ url('/user/rooms') }}" class="btn-kost-primary">
+                    <a href="{{ route($routeGroup . '.rooms') }}" class="btn-kost-primary">
                         <i class="bi bi-door-open"></i>
                         <span>Lihat Kamar</span>
                         <i class="bi bi-arrow-right"></i>
                     </a>
-                    <a href="{{ url('/user/chatbot') }}" class="btn-kost-secondary">
+                    <a href="{{ route($routeGroup . '.chatbot') }}" class="btn-kost-secondary">
                         <i class="bi bi-robot"></i>
                         <span>Tanya Amah AI</span>
                     </a>
@@ -386,12 +386,6 @@
         <span>Dibuat dengan <i class="bi bi-heart-fill"></i> untuk kenyamananmu</span>
     </div>
 </footer>
-
-        <!-- Footer -->
-        <footer class="inform-footer">
-            <p>&copy; {{ date('Y') }} Omah Amah. Seluruh hak cipta dilindungi.</p>
-            <span>Dibuat dengan <i class="bi bi-heart-fill"></i> untuk kenyamananmu</span>
-        </footer>
 
     </main>
 
