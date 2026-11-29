@@ -178,13 +178,12 @@ Route::prefix('user')
 
 /*
 |--------------------------------------------------------------------------
-| ROUTE PENGUNJUNG / CALON PENGHUNI — WAJIB LOGIN ROLE PENGUNJUNG
+| ROUTE PENGUNJUNG / CALON PENGHUNI — AKSES TANPA LOGIN UNTUK LIHAT HARGA & KAMAR
 |--------------------------------------------------------------------------
 */
 
 Route::prefix('pengunjung')
     ->name('visitor.')
-    ->middleware(['auth', 'role:pengunjung'])
     ->group(function () {
         Route::get('/dashboard', function (PublicCatalogService $catalog) {
             return view('user.dashboard', [
@@ -197,6 +196,7 @@ Route::prefix('pengunjung')
         Route::get('/informasi-kost', function (PublicCatalogService $catalog) {
             return view('user.inform', [
                 'initialCatalog' => $catalog->getUserInformationPayload(),
+                'isVisitorMode' => true,
             ]);
         })->name('inform');
 
@@ -206,20 +206,22 @@ Route::prefix('pengunjung')
         Route::get('/rooms/{slug}', [RoomController::class, 'show'])
             ->name('rooms.show');
 
-        Route::view('/chatbot', 'user.chatbot')
+        Route::view('/chatbot', 'user.chatbot', ['isVisitorMode' => true])
             ->name('chatbot');
 
-        Route::get('/profile', [ProfileController::class, 'index'])
-            ->name('profile');
+        Route::middleware(['auth', 'role:pengunjung'])->group(function () {
+            Route::get('/profile', [ProfileController::class, 'index'])
+                ->name('profile');
 
-        Route::patch('/profile', [ProfileController::class, 'update'])
-            ->name('profile.update');
+            Route::patch('/profile', [ProfileController::class, 'update'])
+                ->name('profile.update');
 
-        Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
-            ->name('profile.photo');
+            Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])
+                ->name('profile.photo');
 
-        Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
-            ->name('profile.password');
+            Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
+                ->name('profile.password');
+        });
     });
 
 

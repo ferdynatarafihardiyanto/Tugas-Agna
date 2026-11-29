@@ -703,7 +703,7 @@
                     </p>
 
                     <div class="d-flex flex-wrap gap-3">
-                        <a href="{{ route('login') }}" class="btn-main">
+                        <a href="{{ route('visitor.dashboard') }}" class="btn-main">
                             Lihat Pilihan Kamar
                             <i class="bi bi-arrow-right"></i>
                         </a>
@@ -987,8 +987,8 @@
         </div>
 
         <div class="text-center mt-5">
-            <a href="{{ route('login') }}" class="btn-main">
-                Lihat Informasi Kamar
+            <a href="{{ route('visitor.dashboard') }}" class="btn-main">
+                Lihat Informasi &amp; Harga Kamar
                 <i class="bi bi-arrow-right"></i>
             </a>
         </div>
@@ -1022,8 +1022,8 @@
                             Minimal {{ rtrim(rtrim(number_format((float) ($laundry->minimum_weight ?? 3), 1, '.', ''), '0'), '.') }} kg · Estimasi pengerjaan {{ $laundry->estimated_days ?? 3 }} hari
                         </p>
 
-                        <a href="{{ route('login') }}" class="btn btn-light rounded-3 px-4 py-3 fw-bold" style="font-size:13px; color:#1b3d63;">
-                            Masuk untuk Informasi Layanan
+                        <a href="{{ route('visitor.dashboard') }}" class="btn btn-light rounded-3 px-4 py-3 fw-bold" style="font-size:13px; color:#1b3d63;">
+                            Lihat Informasi Layanan
                             <i class="bi bi-arrow-right ms-2"></i>
                         </a>
                     </div>

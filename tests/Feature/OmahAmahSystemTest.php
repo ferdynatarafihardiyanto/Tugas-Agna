@@ -60,12 +60,27 @@ class OmahAmahSystemTest extends TestCase
 
     public function test_public_pages_and_guest_auth_redirects(): void
     {
+        $this->seed(DatabaseSeeder::class);
+
         $this->get('/')
             ->assertStatus(200)
             ->assertSee('Masuk Akun')
             ->assertSee('--primary: #1b3d63;')
             ->assertSee('/login', false)
+            ->assertSee('/pengunjung/dashboard', false)
             ->assertDontSee('/user/dashboard', false);
+
+        // Pengunjung dapat mengakses dashboard & katalog harga tanpa login
+        foreach (['/pengunjung/dashboard', '/pengunjung/informasi-kost', '/pengunjung/rooms', '/pengunjung/rooms/standard', '/pengunjung/chatbot'] as $visitorPublicUri) {
+            $this->get($visitorPublicUri)->assertStatus(200);
+        }
+
+        $this->get('/pengunjung/dashboard')
+            ->assertStatus(200)
+            ->assertSee('Dashboard Pengunjung')
+            ->assertSee('Harga Kost')
+            ->assertSee('Kembali ke Beranda')
+            ->assertDontSee('Tagihan &amp; Laundry', false);
 
         $this->get('/admin')->assertRedirect('/login');
 
@@ -98,11 +113,6 @@ class OmahAmahSystemTest extends TestCase
             '/user/rooms/standard',
             '/user/chatbot',
             '/user/profile',
-            '/pengunjung/dashboard',
-            '/pengunjung/informasi-kost',
-            '/pengunjung/rooms',
-            '/pengunjung/rooms/standard',
-            '/pengunjung/chatbot',
             '/pengunjung/profile',
         ];
 
@@ -206,7 +216,7 @@ class OmahAmahSystemTest extends TestCase
 
         $this->get('/dashboard')->assertStatus(403);
         $this->get('/residents')->assertStatus(403);
-        $this->get('/pengunjung/dashboard')->assertStatus(403);
+        $this->get('/pengunjung/dashboard')->assertStatus(200);
         $this->get('/settings')->assertStatus(403);
 
         // Logout clears session
@@ -277,6 +287,22 @@ class OmahAmahSystemTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
+        // Tamu tanpa login bisa membuka seluruh area pengunjung untuk melihat harga kamar
+        $this->get('/pengunjung/dashboard')
+            ->assertStatus(200)
+            ->assertSee('Dashboard Pengunjung')
+            ->assertSee('Harga Kost')
+            ->assertSee('Kembali ke Beranda')
+            ->assertDontSee('Tagihan &amp; Laundry', false);
+
+        $this->get('/pengunjung/rooms')
+            ->assertStatus(200)
+            ->assertSee('/pengunjung/rooms/standard');
+
+        $this->get('/pengunjung/rooms/standard')
+            ->assertStatus(200)
+            ->assertSee('Kamar Standard');
+
         $pengunjung = $this->createPenghuni([
             'name' => 'Calon Penghuni',
             'email' => 'pengunjung.view@omahamah.com',
@@ -290,14 +316,6 @@ class OmahAmahSystemTest extends TestCase
             ->assertSee('Keluar')
             ->assertSee($pengunjung->name)
             ->assertDontSee('Tagihan &amp; Laundry', false);
-
-        $this->get('/pengunjung/rooms')
-            ->assertStatus(200)
-            ->assertSee('/pengunjung/rooms/standard');
-
-        $this->get('/pengunjung/rooms/standard')
-            ->assertStatus(200)
-            ->assertSee('Kamar Standard');
 
         $this->get('/pengunjung/profile')
             ->assertStatus(200)

@@ -52,7 +52,7 @@
 <body>
 
     @php
-        $isVisitor = ($isVisitorMode ?? false) || (auth()->user()?->role === 'pengunjung');
+        $isVisitor = ($isVisitorMode ?? false) || request()->is('pengunjung*') || (auth()->user()?->role === 'pengunjung');
         $routeGroup = $isVisitor ? 'visitor' : 'user';
         $resData = $residentSummary ?? [];
         $tenancy = $resData['tenancy'] ?? null;

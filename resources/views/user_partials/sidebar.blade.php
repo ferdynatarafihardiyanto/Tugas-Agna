@@ -1,5 +1,5 @@
 @php
-    $isVisitor = (auth()->user()?->role === 'pengunjung');
+    $isVisitor = ($isVisitorMode ?? false) || request()->is('pengunjung*') || (auth()->user()?->role === 'pengunjung');
     $routeGroup = $isVisitor ? 'visitor' : 'user';
 @endphp
 
@@ -66,29 +66,42 @@
             <span class="menu-text">Chatbot</span>
         </a>
 
-        <!-- MENU PROFIL SAYA -->
-        <a href="{{ route($routeGroup . '.profile') }}"
-           class="menu-link {{ request()->routeIs($routeGroup . '.profile*') ? 'active' : '' }}"
-           title="Profil Saya">
-            <span class="menu-icon">
-                <i class="bi bi-person"></i>
-            </span>
-            <span class="menu-text">Profil Saya</span>
-        </a>
+        @auth
+            <!-- MENU PROFIL SAYA -->
+            <a href="{{ route($routeGroup . '.profile') }}"
+               class="menu-link {{ request()->routeIs($routeGroup . '.profile*') ? 'active' : '' }}"
+               title="Profil Saya">
+                <span class="menu-icon">
+                    <i class="bi bi-person"></i>
+                </span>
+                <span class="menu-text">Profil Saya</span>
+            </a>
 
-        <!-- MENU KELUAR (LOGOUT) -->
-        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-            @csrf
-        </form>
-        <a href="#"
-           class="menu-link"
-           onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
-           title="Keluar">
-            <span class="menu-icon">
-                <i class="bi bi-box-arrow-right"></i>
-            </span>
-            <span class="menu-text">Keluar</span>
-        </a>
+            <!-- MENU KELUAR (LOGOUT) -->
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                @csrf
+            </form>
+            <a href="#"
+               class="menu-link"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+               title="Keluar">
+                <span class="menu-icon">
+                    <i class="bi bi-box-arrow-right"></i>
+                </span>
+                <span class="menu-text">Keluar</span>
+            </a>
+        @endauth
 
     </nav>
+
+    @if($isVisitor && !auth()->check())
+        <div class="sidebar-footer">
+            <a href="{{ url('/') }}"
+               class="btn-back-home"
+               title="Kembali ke Beranda">
+                <i class="bi bi-arrow-left"></i>
+                <span class="menu-text">Kembali ke Beranda</span>
+            </a>
+        </div>
+    @endif
 </aside>
