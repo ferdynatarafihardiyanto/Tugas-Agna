@@ -1119,12 +1119,12 @@
             <h2>Ingin Mengetahui Informasi Lebih Lanjut?</h2>
 
             <p>
-                Masuk ke website {{ $kostProfile->name ?? 'Omah Amah' }} untuk melihat informasi kamar,
-                fasilitas, layanan, dan fitur lainnya.
+                Masuk ke dashboard pengunjung {{ $kostProfile->name ?? 'Omah Amah' }} untuk melihat informasi kamar,
+                harga, fasilitas, layanan, dan fitur lainnya tanpa perlu login.
             </p>
 
-            <a href="{{ route('login') }}" class="btn-main">
-                Masuk ke Website
+            <a href="{{ route('visitor.dashboard') }}" class="btn-main">
+                Buka Dashboard Pengunjung
                 <i class="bi bi-arrow-right"></i>
             </a>
         </div>
